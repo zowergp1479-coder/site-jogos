@@ -26,6 +26,7 @@ jogos/celula-arena/ Cells Game (tem estilo.css e vários .js próprios)
 2. Troque o nome do jogo no `index.html` da pasta nova e escreva o jogo no `jogo.js`.
 3. Coloque a capa em `img/` (ex.: `img/capa-cobrinha.png`).
 4. Em `js/jogos.js`, adicione um bloco novo na lista com nome, categoria, pasta e capa.
+5. Em `sitemap.xml`, adicione o endereço do jogo novo (para o Google encontrar).
 
 ## Publicar no GitHub Pages com o seu domínio
 

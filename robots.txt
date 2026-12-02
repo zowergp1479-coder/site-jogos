@@ -1,0 +1,6 @@
+# Regras para os robôs de busca (Google, Bing...)
+User-agent: *
+# A página modelo não é um jogo de verdade, então não aparece na busca
+Disallow: /jogos/modelo/
+
+Sitemap: https://www.mundosetup.com.br/sitemap.xml
