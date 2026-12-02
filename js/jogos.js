@@ -2,6 +2,12 @@
 // Para adicionar um jogo novo, copie um bloco { ... } e mude os dados.
 const jogos = [
   {
+    nome: "Fúria Infernal",
+    categoria: "Ação 3D",
+    pasta: "furia-infernal",
+    capa: "img/capa-furia-infernal.png"
+  },
+  {
     nome: "Cells Game",
     categoria: "Arena",
     pasta: "celula-arena",
