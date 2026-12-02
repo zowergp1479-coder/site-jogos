@@ -271,6 +271,27 @@ canvas {
   line-height: 1.7;
 }
 
+/* Barra com o botão de tela cheia */
+.barra-jogo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+/* Quando o jogo está em tela cheia: fundo preto e o jogo do maior tamanho possível */
+.area-jogo:fullscreen {
+  margin: 0;
+  background-color: #000000;
+  align-items: center;
+}
+
+.area-jogo:fullscreen canvas {
+  width: min(100vw, calc(100vh * 800 / 450));
+  height: auto;
+  max-width: none;
+  border: none;
+}
+
 /* Botões de toque (só aparecem no celular/tablet) */
 .controles-toque {
   display: none;
