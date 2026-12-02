@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { jogo, teclas, limitarArena } from './estado.js';
 import { infoTier, tierEquipado, atributos } from './progression.js';
 import { criarRastro, removerRastro, fantasma, particulas } from './efeitos.js';
-import { somPulo, somDash, somDano } from './audio.js';
+import { somPulo, somDash, somDano, somGuarda } from './audio.js';
 import { numeroFlutuante } from './ui.js';
 
 // ---------- Geometrias reaproveitadas (economiza memória) ----------
@@ -151,6 +151,20 @@ export const POSE_CAIDO = {
   altura: -0.75, inclina: -1.5
 };
 
+// Postura de defesa (LT / Q)
+export const POSE_DEFESA = {
+  lutador: {
+    corpo: [0.15, 0, 0], cabeca: [0.1, 0, 0],
+    ombroE: [-1.35, 0, -0.35], cotoveloE: [-1.9, 0, 0], ombroD: [-1.35, 0, 0.35], cotoveloD: [-1.9, 0, 0],
+    quadrilE: [-0.5, 0, 0.12], joelhoE: [0.7, 0, 0], quadrilD: [0.35, 0, -0.12], joelhoD: [0.6, 0, 0], altura: -0.15
+  },
+  guerreiro: {
+    corpo: [0.15, 0, 0], cabeca: [0.1, 0, 0],
+    ombroD: [-1.3, 0, 0.5], cotoveloD: [-1.0, 0, 0], maoD: [0.2, 1.2, 0], ombroE: [-1.2, 0, -0.3], cotoveloE: [-1.3, 0, 0],
+    quadrilE: [-0.5, 0, 0.15], joelhoE: [0.7, 0, 0], quadrilD: [0.35, 0, -0.15], joelhoD: [0.6, 0, 0], altura: -0.15
+  }
+};
+
 export function poseCorrida(fase, intensidade = 1, armado = false) {
   const s = Math.sin(fase);
   const c = Math.cos(fase);
@@ -252,7 +266,8 @@ export function criarJogador(classe) {
     poseAtaque: null, giroExtra: 0, fase: 0,
     especialT: 0, especialHit: 0, especialFim: false, impactou: false,
     equip: [], capas: [], aura: [], aureola: null, tier: -1,
-    rastroAtivo: {}, matsEquip: null
+    rastroAtivo: {}, matsEquip: null,
+    recargas: [0, 0], defendendo: false, filaPesado: false
   };
 
   // pontos que o rastro da arma segue
@@ -536,9 +551,14 @@ export function direcaoEntrada(saida) {
   if (teclas.KeyS || teclas.ArrowDown) frente--;
   if (teclas.KeyD || teclas.ArrowRight) lado++;
   if (teclas.KeyA || teclas.ArrowLeft) lado--;
+  // analógico do controle
+  if (jogo.controle) {
+    frente -= jogo.controle.y;
+    lado += jogo.controle.x;
+  }
   const y = jogo.cameraYaw;
   saida.set(Math.sin(y) * frente - Math.cos(y) * lado, 0, Math.cos(y) * frente + Math.sin(y) * lado);
-  if (saida.lengthSq() > 0) saida.normalize();
+  if (saida.lengthSq() > 1) saida.normalize();
   return saida;
 }
 
@@ -583,7 +603,28 @@ const posNum = new THREE.Vector3();
 export function danificarJogador(dano, origem) {
   const j = jogo.jogador;
   if (!j || j.estado === 'morto' || j.invencivel > 0 || jogo.estado !== 'jogando') return false;
-  const real = Math.max(1, Math.round(dano * 100 / (100 + j.atr.def)));
+  let real = Math.max(1, Math.round(dano * 100 / (100 + j.atr.def)));
+
+  // Defendendo e o golpe veio da frente: bloqueia quase tudo
+  if (j.defendendo && origem) {
+    const dx = origem.x - j.pos.x;
+    const dz = origem.z - j.pos.z;
+    const d = Math.hypot(dx, dz) || 1;
+    if ((dx * Math.sin(j.angulo) + dz * Math.cos(j.angulo)) / d > 0.35) {
+      real = Math.max(1, Math.round(real * 0.15));
+      j.hp = Math.max(1, j.hp - real);
+      j.invencivel = 0.25;
+      j.musou = Math.min(100, j.musou + 3);
+      j.vel.x -= (dx / d) * 4;
+      j.vel.z -= (dz / d) * 4;
+      somGuarda();
+      jogo.tremor = Math.max(jogo.tremor, 0.12);
+      particulas(posNum.set(j.pos.x + dx / d * 0.6, j.pos.y + 1.2, j.pos.z + dz / d * 0.6), 14, 0xffe060, 6, { vida: 0.3 });
+      numeroFlutuante(posNum.set(j.pos.x, j.pos.y + 2, j.pos.z), 'BLOQUEIO', 'info');
+      return true;
+    }
+  }
+
   j.hp -= real;
   j.invencivel = 0.5;
   j.musou = Math.min(100, j.musou + 4);
@@ -622,11 +663,16 @@ export function atualizarJogador(dt, parado) {
   const dir = parado ? dirTmp.set(0, 0, 0) : direcaoEntrada(dirTmp);
   const movendo = dir.lengthSq() > 0;
 
+  // defender: segurar Q ou LT
+  j.defendendo = !parado && j.estado === 'livre' && j.noChao && !!(teclas.KeyQ || (jogo.controle && jogo.controle.lt));
+
   if (j.estado === 'livre') {
     const k = 1 - Math.exp(-dt * (j.noChao ? 14 : 5));
-    j.vel.x += (dir.x * j.atr.vel - j.vel.x) * k;
-    j.vel.z += (dir.z * j.atr.vel - j.vel.z) * k;
-    if (movendo) j.angulo = suavizarAngulo(j.angulo, Math.atan2(dir.x, dir.z), dt * 14);
+    const vel = j.atr.vel * (j.defendendo ? 0.35 : 1);
+    j.vel.x += (dir.x * vel - j.vel.x) * k;
+    j.vel.z += (dir.z * vel - j.vel.z) * k;
+    if (j.defendendo) j.angulo = suavizarAngulo(j.angulo, jogo.cameraYaw, dt * 14); // olha para frente da câmera
+    else if (movendo) j.angulo = suavizarAngulo(j.angulo, Math.atan2(dir.x, dir.z), dt * 14);
   } else if (j.estado === 'dash') {
     j.dashTempo -= dt;
     j.vel.x = j.dashDir.x * 24;
@@ -677,6 +723,9 @@ export function atualizarJogador(dt, parado) {
   } else if (j.estado === 'morto') {
     pose = POSE_CAIDO;
     rapidez = 8;
+  } else if (j.defendendo) {
+    pose = POSE_DEFESA[j.classe];
+    rapidez = 20;
   } else if (!j.noChao) {
     pose = POSE_PULO;
     rapidez = 10;
