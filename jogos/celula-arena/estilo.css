@@ -94,9 +94,9 @@
 .perfil .nivel { color: var(--ouro); font-size: 1.4cqw; }
 .perfil:hover { filter: brightness(1.2); }
 
-.logo {
+.cells-logo {
   margin: 1.5cqw 0 0;
-  font-size: 6cqw;
+  font-size: 5cqw;
   font-weight: 600;
   letter-spacing: 0.4cqw;
   color: #FFFFFF;
@@ -106,13 +106,13 @@
 }
 
 /* A "célula se dividindo" no meio do logo */
-.logo-celula {
+.cells-logo-celula {
   position: relative;
   width: 6cqw;
   height: 4.5cqw;
 }
 
-.logo-celula i {
+.cells-logo-celula i {
   position: absolute;
   top: 0;
   width: 4.5cqw;
@@ -122,8 +122,8 @@
   box-sizing: border-box;
 }
 
-.logo-celula i:first-child { left: 0; background-color: var(--coral); }
-.logo-celula i:last-child { right: 0; background-color: var(--verde-agua); }
+.cells-logo-celula i:first-child { left: 0; background-color: var(--coral); }
+.cells-logo-celula i:last-child { right: 0; background-color: var(--verde-agua); }
 
 .menu-icones {
   display: flex;
@@ -456,13 +456,13 @@
 .botao-acao.cinza { background-color: #3B4F52; cursor: default; }
 
 /* Categorias da loja */
-.categorias {
+.loja-categorias {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0;
 }
 
-.categoria {
+.loja-categoria {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -474,15 +474,15 @@
   font-size: 2cqw;
 }
 
-.categoria:hover { background-color: rgba(78, 205, 196, 0.1); }
+.loja-categoria:hover { background-color: rgba(78, 205, 196, 0.1); }
 
-.categoria small {
+.loja-categoria small {
   display: block;
   font-size: 1.3cqw;
   color: #A9C4C6;
 }
 
-.categoria .icone { width: 5cqw; height: 5cqw; }
+.loja-categoria .icone { width: 5cqw; height: 5cqw; }
 
 /* Ranking e listas */
 .tabela {

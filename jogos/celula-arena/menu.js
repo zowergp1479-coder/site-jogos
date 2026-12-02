@@ -318,9 +318,9 @@ function painelLoja() {
   painelTitulo.textContent = "Loja de equipamentos";
   let html = progresso.temPerfil ? "" : '<p class="texto-painel">Crie um perfil para comprar equipamentos.</p>';
   html += '<p class="texto-painel">Você pode usar até ' + MAX_EQUIPADOS + " equipamentos (um de cada categoria).</p>";
-  html += '<div class="categorias">';
+  html += '<div class="loja-categorias">';
   CATEGORIAS.forEach(function (cat) {
-    html += '<button class="categoria" data-categoria="' + cat.id + '">' + icone(cat.id, "5cqw") +
+    html += '<button class="loja-categoria" data-categoria="' + cat.id + '">' + icone(cat.id, "5cqw") +
       "<span>" + cat.nome + "<small>" + cat.descricao + "</small></span></button>";
   });
   html += "</div>";
