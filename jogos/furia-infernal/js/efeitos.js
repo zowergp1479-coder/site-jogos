@@ -326,6 +326,7 @@ export function criarRastro(corHex, n = 14) {
 
   return {
     mesh, cor, intensidade: 0,
+    forca: 1, // brilho máximo do rastro
     // chamar todo quadro com a posição atual da base e da ponta
     atualizar(base, ponta, ativo, dt) {
       for (let i = n - 1; i > 0; i--) {
@@ -339,7 +340,7 @@ export function criarRastro(corHex, n = 14) {
       if (!mesh.visible) return;
       for (let i = 0; i < n; i++) {
         const h = historico[i];
-        const f = (1 - i / (n - 1)) * this.intensidade;
+        const f = (1 - i / (n - 1)) * this.intensidade * this.forca;
         pos.set([h.b.x, h.b.y, h.b.z, h.p.x, h.p.y, h.p.z], i * 6);
         col.set([cor.r * f * 0.25, cor.g * f * 0.25, cor.b * f * 0.25, cor.r * f, cor.g * f, cor.b * f], i * 6);
       }
