@@ -1,3 +1,13 @@
+/* ---------- Cores do site (mude aqui para trocar a paleta) ---------- */
+:root {
+  --roxo-claro: #7B5CD6;
+  --roxo-grade: #9C84E8;
+  --roxo-medio: #4E3A9E;
+  --roxo-escuro: #3B2A86;
+  --amarelo: #FFE14D;
+  --branco: #FFFFFF;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -5,17 +15,26 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background-color: #1b1b2f;
-  color: #ffffff;
+  font-family: 'Silkscreen', monospace;
+  background-color: var(--roxo-medio);
+  color: var(--branco);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
 a {
-  color: #ffffff;
+  color: var(--branco);
   text-decoration: none;
+}
+
+/* Fundo quadriculado (a "grade" do estilo retrô) */
+.fundo-grade {
+  background-color: var(--roxo-claro);
+  background-image:
+    linear-gradient(var(--roxo-grade) 1px, transparent 1px),
+    linear-gradient(90deg, var(--roxo-grade) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 /* ---------- Topo ---------- */
@@ -23,86 +42,215 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 32px;
-  background-color: #16162a;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 40px;
+  background-color: var(--roxo-escuro);
 }
 
 .logo {
-  font-size: 24px;
-  font-weight: bold;
-  color: #ffcc00;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  color: var(--amarelo);
 }
 
 .topo nav a {
-  margin-left: 20px;
+  margin-left: 24px;
 }
 
 .topo nav a:hover {
-  color: #ffcc00;
+  color: var(--amarelo);
 }
 
-/* ---------- Conteúdo ---------- */
-main {
-  flex: 1;
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 32px 16px;
+/* ---------- Parte principal da página inicial ---------- */
+.hero {
+  text-align: center;
+  padding: 90px 20px;
 }
 
-h1 {
-  margin-bottom: 8px;
+.bem-vindo {
+  letter-spacing: 6px;
+  margin-bottom: 30px;
 }
 
-.subtitulo {
-  color: #aaaaaa;
-  margin-bottom: 24px;
+.titulo-grande {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 64px;
+  line-height: 1.4;
+  color: var(--amarelo);
+  text-shadow: 6px 6px 0 var(--roxo-escuro);
+  margin-bottom: 30px;
 }
 
-.texto p {
-  margin-bottom: 12px;
-  line-height: 1.6;
+.frase {
+  font-size: 20px;
+  margin-bottom: 40px;
 }
 
-/* ---------- Grade de jogos ---------- */
-.grade {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+.press-start {
+  margin-top: 50px;
+  color: var(--amarelo);
+}
+
+/* ---------- Botões ---------- */
+.botoes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 20px;
 }
 
+.botao {
+  display: inline-block;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  padding: 18px 28px;
+  background-color: var(--amarelo);
+  color: var(--roxo-escuro);
+  box-shadow: 6px 6px 0 var(--roxo-escuro);
+}
+
+.botao:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 var(--roxo-escuro);
+}
+
+.botao-vazado {
+  background-color: transparent;
+  color: var(--branco);
+  border: 3px solid var(--branco);
+  box-shadow: none;
+}
+
+.botao-vazado:hover {
+  box-shadow: none;
+}
+
+/* ---------- Seções ---------- */
+.secao {
+  padding: 60px 40px;
+}
+
+.titulo-secao {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  text-align: center;
+  color: var(--amarelo);
+  margin-bottom: 36px;
+}
+
+.grade-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.caixa {
+  background-color: var(--roxo-escuro);
+  border: 3px solid var(--amarelo);
+  padding: 24px;
+  line-height: 1.7;
+}
+
+.caixa-jogo {
+  min-height: 110px;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* Quadradinho amarelo "pixel" das vantagens */
+.icone-pixel {
+  width: 36px;
+  height: 36px;
+  background-color: var(--amarelo);
+  box-shadow: 12px 12px 0 var(--amarelo);
+  margin-bottom: 30px;
+}
+
+.centro {
+  text-align: center;
+  margin-top: 40px;
+}
+
+/* ---------- Página de jogos ---------- */
+main {
+  flex: 1;
+  padding: 60px 40px;
+}
+
+.grade-jogos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
 .card {
-  background-color: #26264a;
-  border-radius: 10px;
-  overflow: hidden;
-  transition: transform 0.2s;
+  background-color: var(--roxo-escuro);
+  border: 3px solid var(--amarelo);
+  box-shadow: 6px 6px 0 var(--roxo-escuro);
 }
 
 .card:hover {
-  transform: scale(1.04);
+  transform: translate(3px, 3px);
+  box-shadow: 3px 3px 0 var(--roxo-escuro);
 }
 
 .card img {
   width: 100%;
   height: 140px;
   object-fit: cover;
-  background-color: #33335a;
   display: block;
+  background-color: var(--roxo-medio);
+  border-bottom: 3px solid var(--amarelo);
 }
 
 .card h2 {
-  font-size: 18px;
-  padding: 10px 12px 4px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  padding: 14px 14px 6px;
 }
 
 .categoria {
   display: block;
   font-size: 13px;
-  color: #ffcc00;
-  padding: 0 12px 12px;
+  color: var(--amarelo);
+  padding: 0 14px 14px;
 }
 
-/* ---------- Página do jogo ---------- */
+/* ---------- Páginas de texto (Sobre, Contato, Privacidade) ---------- */
+.texto {
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.texto h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 22px;
+  color: var(--amarelo);
+  margin-bottom: 30px;
+}
+
+.texto h2 {
+  font-size: 18px;
+  color: var(--amarelo);
+  margin: 24px 0 10px;
+}
+
+.texto p {
+  margin-bottom: 14px;
+  line-height: 1.8;
+}
+
+.texto a {
+  color: var(--amarelo);
+}
+
+/* ---------- Página de um jogo ---------- */
 .area-jogo {
   display: flex;
   justify-content: center;
@@ -112,14 +260,15 @@ h1 {
 canvas {
   background-color: #000000;
   max-width: 100%;
+  border: 3px solid var(--amarelo);
 }
 
 .info-jogo {
-  background-color: #26264a;
-  padding: 16px;
-  border-radius: 10px;
+  background-color: var(--roxo-escuro);
+  border: 3px solid var(--amarelo);
+  padding: 20px;
   margin-top: 20px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 /* Espaço reservado para anúncio (longe dos controles do jogo) */
@@ -129,17 +278,51 @@ canvas {
   display: flex;
   justify-content: center;
   align-items: center;
-  border: 1px dashed #444466;
-  color: #555577;
+  border: 2px dashed var(--roxo-grade);
+  color: var(--roxo-grade);
   font-size: 12px;
 }
 
 /* ---------- Rodapé ---------- */
 .rodape {
+  margin-top: auto;
   display: flex;
   justify-content: space-between;
-  padding: 16px 32px;
-  background-color: #16162a;
-  color: #aaaaaa;
-  font-size: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 24px 40px;
+  background-color: var(--roxo-escuro);
+}
+
+.rodape a:hover {
+  color: var(--amarelo);
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 600px) {
+  .topo {
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .topo nav a {
+    margin: 0 8px;
+  }
+
+  .titulo-grande {
+    font-size: 34px;
+  }
+
+  .frase {
+    font-size: 16px;
+  }
+
+  .secao,
+  main {
+    padding: 40px 16px;
+  }
+
+  .rodape {
+    justify-content: center;
+  }
 }
