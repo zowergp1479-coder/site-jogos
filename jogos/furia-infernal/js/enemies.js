@@ -232,8 +232,9 @@ const posTmp = new THREE.Vector3();
 export function danificarInimigo(ini, dano, critico, dirX, dirZ, kb, lanc) {
   if (ini.morrendo) return false;
   ini.hp -= dano;
+  // pisca branco (mas não fica branco direto quando apanha muito rápido)
+  if (ini.ultimoDano > 0.15) piscar(ini.boneco, MAT_FLASH, 0.06);
   ini.ultimoDano = 0;
-  piscar(ini.boneco, MAT_FLASH, 0.06);
   const altura = 2.0 * ini.d.escala;
   numeroFlutuante(posTmp.set(ini.pos.x, ini.pos.y + altura, ini.pos.z), String(dano), critico ? 'critico' : 'normal');
 
