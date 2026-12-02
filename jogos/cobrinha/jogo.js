@@ -7,14 +7,23 @@
 const tela = document.getElementById("tela");
 const ctx = tela.getContext("2d");
 
-// ---------- Cores ----------
-const COR_FUNDO = "#2E1F70";
-const COR_GRADE = "#3B2A86";
-const COR_OBSTACULO = "#4E3A9E";
-const AMARELO = "#FFE14D";
-const ROSA = "#FF6FB5";
-const CIANO = "#5CF2E8";
+// ---------- Cores do jogo (próprias, não são as do site) ----------
+const GRAMA_CLARA = "#8BC34A";
+const GRAMA_ESCURA = "#7CB342";
+const PEDRA = "#757575";
+const PEDRA_BORDA = "#424242";
+const COBRA_CABECA = "#1565C0";
+const COBRA_CORPO_1 = "#1E88E5";
+const COBRA_CORPO_2 = "#42A5F5";
+const MACA = "#E53935";
+const FOLHA = "#2E7D32";
+const OURO = "#FFD600";
+const LENTO = "#00E5FF";
+const FAIXA_PLACAR = "rgba(27, 67, 30, 0.5)";
 const BRANCO = "#FFFFFF";
+const AMARELO = "#FFEB3B";
+const VERMELHO_CLARO = "#FF8A80";
+const AZUL_CLARO = "#80DEEA";
 
 // ---------- Campo ----------
 const TAMANHO = 25;
@@ -227,7 +236,7 @@ function passo() {
     pontos += 10;
     cresceu = true;
     sons.comer();
-    explosao(cabeca.x, cabeca.y, ROSA, 12);
+    explosao(cabeca.x, cabeca.y, MACA, 12);
     comida = posicaoLivre();
     contarComida();
 
@@ -244,12 +253,12 @@ function passo() {
     if (especial.tipo === "ouro") {
       pontos += 50;
       sons.ouro();
-      explosao(cabeca.x, cabeca.y, AMARELO, 25);
+      explosao(cabeca.x, cabeca.y, OURO, 25);
     } else {
       pontos += 10;
       lentoAte = performance.now() + TEMPO_LENTO;
       sons.lento();
-      explosao(cabeca.x, cabeca.y, CIANO, 20);
+      explosao(cabeca.x, cabeca.y, LENTO, 20);
     }
     cresceu = true;
     especial = null;
@@ -276,7 +285,7 @@ function perder() {
   estado = "fim";
   tremor = 12;
   sons.morte();
-  cobra.forEach(function (p) { explosao(p.x, p.y, BRANCO, 2); });
+  cobra.forEach(function (p) { explosao(p.x, p.y, COBRA_CORPO_2, 2); });
 
   const modo = MODOS[modoEscolhido].id;
   if (pontos > lerRecorde(modo)) {
@@ -303,15 +312,12 @@ function texto(conteudo, x, y, tamanho, cor, alinhamento) {
 }
 
 function desenharFundo() {
-  ctx.fillStyle = COR_FUNDO;
-  ctx.fillRect(0, 0, tela.width, tela.height);
-  ctx.strokeStyle = COR_GRADE;
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= tela.width; x += TAMANHO) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, tela.height); ctx.stroke();
-  }
-  for (let y = 0; y <= tela.height; y += TAMANHO) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(tela.width, y); ctx.stroke();
+  // Grama em xadrez (duas cores de verde alternando)
+  for (let x = 0; x < COLUNAS; x++) {
+    for (let y = 0; y < LINHAS; y++) {
+      ctx.fillStyle = (x + y) % 2 === 0 ? GRAMA_CLARA : GRAMA_ESCURA;
+      ctx.fillRect(x * TAMANHO, y * TAMANHO, TAMANHO, TAMANHO);
+    }
   }
 }
 
@@ -319,24 +325,23 @@ function desenharObstaculos() {
   obstaculos.forEach(function (o) {
     const x = o.x * TAMANHO;
     const y = o.y * TAMANHO;
-    ctx.fillStyle = COR_OBSTACULO;
-    ctx.fillRect(x, y, TAMANHO, TAMANHO);
-    ctx.strokeStyle = AMARELO;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 2, y + 2, TAMANHO - 4, TAMANHO - 4);
+    // Pedra
+    ctx.fillStyle = PEDRA_BORDA;
+    ctx.fillRect(x + 1, y + 1, TAMANHO - 2, TAMANHO - 2);
+    ctx.fillStyle = PEDRA;
+    ctx.fillRect(x + 3, y + 3, TAMANHO - 6, TAMANHO - 8);
   });
 }
 
 function desenharComidas(agora) {
-  // Comida normal "pulsando"
+  // Maçã "pulsando"
   const pulso = Math.sin(agora / 150) * 2;
-  ctx.fillStyle = ROSA;
-  ctx.fillRect(
-    comida.x * TAMANHO + 4 - pulso / 2,
-    comida.y * TAMANHO + 4 - pulso / 2,
-    TAMANHO - 8 + pulso,
-    TAMANHO - 8 + pulso
-  );
+  const mx = comida.x * TAMANHO;
+  const my = comida.y * TAMANHO;
+  ctx.fillStyle = MACA;
+  ctx.fillRect(mx + 4 - pulso / 2, my + 6 - pulso / 2, TAMANHO - 8 + pulso, TAMANHO - 9 + pulso);
+  ctx.fillStyle = FOLHA;
+  ctx.fillRect(mx + 12, my + 1, 6, 5);
 
   if (!especial) return;
 
@@ -351,7 +356,7 @@ function desenharComidas(agora) {
 
   const x = especial.x * TAMANHO;
   const y = especial.y * TAMANHO;
-  ctx.fillStyle = especial.tipo === "ouro" ? AMARELO : CIANO;
+  ctx.fillStyle = especial.tipo === "ouro" ? OURO : LENTO;
   // formato de "diamante" feito com quadradinhos
   ctx.fillRect(x + 9, y + 2, 7, 21);
   ctx.fillRect(x + 2, y + 9, 21, 7);
@@ -365,11 +370,11 @@ function desenharCobra() {
 
     if (i === 0) {
       // Cabeça
-      ctx.fillStyle = AMARELO;
+      ctx.fillStyle = COBRA_CABECA;
       ctx.fillRect(x + 1, y + 1, TAMANHO - 2, TAMANHO - 2);
 
       // Olhos virados para onde a cobra está indo
-      ctx.fillStyle = COR_FUNDO;
+      ctx.fillStyle = BRANCO;
       const olho = 5;
       const meio = TAMANHO / 2;
       const frente = 6 * direcao.x;
@@ -381,7 +386,7 @@ function desenharCobra() {
     } else {
       // Corpo: listrado e afinando no rabo
       const encolhe = i > cobra.length - 4 ? (i - (cobra.length - 4)) * 2 : 0;
-      ctx.fillStyle = i % 2 === 0 ? BRANCO : "#E4DBFF";
+      ctx.fillStyle = i % 2 === 0 ? COBRA_CORPO_1 : COBRA_CORPO_2;
       ctx.fillRect(x + 2 + encolhe, y + 2 + encolhe, TAMANHO - 4 - encolhe * 2, TAMANHO - 4 - encolhe * 2);
     }
   });
@@ -395,18 +400,20 @@ function desenharParticulas() {
 }
 
 function desenharPlacar(agora) {
-  ctx.fillStyle = "rgba(46, 31, 112, 0.85)";
+  ctx.fillStyle = FAIXA_PLACAR;
   ctx.fillRect(0, 0, tela.width, 30);
   texto("PONTOS " + pontos, 12, 20, 11, AMARELO, "left");
   texto("NIVEL " + nivel, tela.width / 2, 20, 11, BRANCO);
-  texto("RECORDE " + lerRecorde(MODOS[modoEscolhido].id), tela.width - 12, 20, 11, ROSA, "right");
+  texto("RECORDE " + lerRecorde(MODOS[modoEscolhido].id), tela.width - 12, 20, 11, VERMELHO_CLARO, "right");
 
   if (agora < lentoAte) {
-    texto("LENTO", tela.width / 2 + 120, 20, 11, CIANO);
+    texto("LENTO", tela.width / 2 + 120, 20, 11, AZUL_CLARO);
   }
 }
 
 function desenharMenu(agora) {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+  ctx.fillRect(0, 0, tela.width, tela.height);
   texto("COBRINHA", tela.width / 2, 120, 40, AMARELO);
 
   MODOS.forEach(function (modo, i) {
@@ -414,14 +421,14 @@ function desenharMenu(agora) {
     const selecionado = i === modoEscolhido;
     const cor = selecionado ? AMARELO : BRANCO;
     texto((selecionado ? "> " : "  ") + modo.nome, tela.width / 2, y, 16, cor);
-    texto("RECORDE " + lerRecorde(modo.id), tela.width / 2, y + 20, 9, ROSA);
+    texto("RECORDE " + lerRecorde(modo.id), tela.width / 2, y + 20, 9, VERMELHO_CLARO);
   });
 
   if (Math.floor(agora / 500) % 2 === 0) {
     texto("ENTER OU ESPACO PARA JOGAR", tela.width / 2, 350, 12, BRANCO);
   }
-  texto("SETAS: MOVER   P: PAUSAR   M: SOM " + (somLigado ? "LIGADO" : "DESLIGADO"), tela.width / 2, 400, 9, CIANO);
-  texto("ROSA +10   AMARELO +50   AZUL DEIXA LENTO", tela.width / 2, 425, 9, BRANCO);
+  texto("SETAS: MOVER   P: PAUSAR   M: SOM " + (somLigado ? "LIGADO" : "DESLIGADO"), tela.width / 2, 400, 9, AZUL_CLARO);
+  texto("MACA +10   OURO +50   AZUL DEIXA LENTO", tela.width / 2, 425, 9, BRANCO);
 }
 
 function desenharCaixaCentral(titulo, linha1, linha2) {
@@ -429,7 +436,7 @@ function desenharCaixaCentral(titulo, linha1, linha2) {
   ctx.fillRect(0, 0, tela.width, tela.height);
   texto(titulo, tela.width / 2, 180, 28, AMARELO);
   if (linha1) texto(linha1, tela.width / 2, 230, 13, BRANCO);
-  if (linha2) texto(linha2, tela.width / 2, 280, 11, ROSA);
+  if (linha2) texto(linha2, tela.width / 2, 280, 11, VERMELHO_CLARO);
 }
 
 function desenhar(agora) {
