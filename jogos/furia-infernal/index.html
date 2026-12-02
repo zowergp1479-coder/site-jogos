@@ -69,6 +69,11 @@
             <div class="combo-tempo"><i id="combo-tempo"></i></div>
           </div>
 
+          <div id="habilidades">
+            <div class="hab" id="hab-1"><span class="hab-tecla">RB · U</span><span class="hab-nome"></span><span class="hab-tempo"></span></div>
+            <div class="hab" id="hab-2"><span class="hab-tecla">RT · I</span><span class="hab-nome"></span><span class="hab-tempo"></span></div>
+          </div>
+
           <div id="painel-jogador">
             <div id="nome-golpe"></div>
             <div class="linha-painel">
@@ -98,7 +103,7 @@
               <div class="barras">
                 <div class="linha-nivel"><span id="hud-classe">LUTADOR</span><span id="hud-nivel">NV 1</span></div>
                 <div class="barra barra-hp"><i id="barra-hp"></i><span id="texto-hp"></span></div>
-                <div class="barra barra-musou" id="caixa-musou"><i id="barra-musou"></i><span class="musou-pronto">MUSOU! [K]</span></div>
+                <div class="barra barra-musou" id="caixa-musou"><i id="barra-musou"></i><span class="musou-pronto">MUSOU! [△ · L]</span></div>
                 <div class="barra barra-xp"><i id="barra-xp"></i></div>
               </div>
             </div>
@@ -123,12 +128,16 @@
           </div>
           <p id="info-salvo"></p>
           <button id="botao-jogar" class="botao-jogo">LUTAR!</button>
-          <p class="controles">WASD mover · Mouse câmera · Clique / J atacar · Botão direito / K especial · Espaço pular · Shift esquiva · Tab arsenal · Esc pausa</p>
+          <p class="controles">TECLADO: WASD mover · Mouse câmera · Clique/J leve · Botão direito/K pesado · L especial · U e I habilidades · Q defender · Espaço pular · Shift esquiva · Tab arsenal · Esc pausa<br>CONTROLE: □ leve · ○ pesado · △ especial · ✕ pular · RB/RT habilidades · LT defender · LB esquiva</p>
         </div>
 
         <!-- ================= PAUSA ================= -->
         <div id="menu-pausa" class="tela-menu escondido">
           <h2 class="titulo-tela">PAUSA</h2>
+          <div class="golpes-caixa">
+            <p class="golpes-titulo">GOLPES  <small>□ = clique / J · ○ = botão direito / K</small></p>
+            <div id="lista-golpes"></div>
+          </div>
           <button id="botao-continuar" class="botao-jogo">CONTINUAR</button>
           <button id="botao-arsenal-pausa" class="botao-jogo botao-secundario">ARSENAL</button>
           <button id="botao-menu-pausa" class="botao-jogo botao-secundario">MENU</button>
@@ -186,12 +195,13 @@
 
     <div class="info-jogo">
       <h2>Como jogar</h2>
-      <p><b>WASD</b> anda, o <b>mouse</b> gira a câmera (clique na arena para prender o mouse; <b>Esc</b> solta e pausa).</p>
-      <p><b>Clique esquerdo</b> ou <b>J</b> ataca: aperte várias vezes para fazer o combo de 5 golpes. O personagem mira sozinho no inimigo mais perto à frente.</p>
-      <p><b>Botão direito</b>, <b>K</b> ou <b>R</b> solta o golpe especial quando a barra azul (Musou) estiver cheia.</p>
-      <p><b>Espaço</b> pula (dá para atacar no ar) e <b>Shift</b> faz a esquiva rápida, que deixa você invencível por um instante.</p>
-      <p><b>Tab</b> ou <b>C</b> abre o Arsenal. A cada 10 níveis você ganha uma arma e uma armadura novas, até o nível 500. Seu progresso fica salvo neste navegador.</p>
-      <p>Jogo feito para computador (teclado e mouse).</p>
+      <p>Dá para jogar com <b>teclado e mouse</b> ou com <b>controle</b> de Xbox ou PlayStation (é só conectar e apertar um botão).</p>
+      <p><b>Ataque leve</b> (□, clique esquerdo ou J): aperte várias vezes para o combo de 5 golpes.</p>
+      <p><b>Ataque pesado</b> (○, botão direito ou K): o golpe muda conforme quantos leves vieram antes. ○ sozinho, □○, □□○, □□□○ e □□□□○ são 5 finalizadores diferentes para cada classe.</p>
+      <p><b>Especial</b> (△, L ou botão do meio) quando a barra azul (Musou) encher. <b>Habilidades</b> (RB/U e RT/I) têm tempo de recarga.</p>
+      <p><b>Defender</b> (LT ou segurar Q) bloqueia golpes que vêm da frente. <b>Pular</b> (✕ ou Espaço) e <b>esquivar</b> (LB ou Shift).</p>
+      <p>No teclado, o mouse gira a câmera (clique na arena para prender; Esc solta e pausa). No controle, use o analógico direito.</p>
+      <p><b>Tab</b> ou <b>Select</b> abre o Arsenal. A cada 10 níveis você ganha uma arma e uma armadura novas, até o nível 500. O progresso fica salvo neste navegador. A lista de golpes aparece na pausa.</p>
     </div>
 
     <!-- Espaço do anúncio: só colocar o código do AdSense aqui depois da aprovação -->
