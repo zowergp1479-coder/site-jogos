@@ -325,6 +325,21 @@ function atualizarCamera(dt) {
     const dist = (j.classe === 'guerreiro' ? 6.3 : 5.7) + zoomAtual;
     olhar.set(j.pos.x - Math.cos(y) * 0.5, j.pos.y * 0.6 + 1.5, j.pos.z + Math.sin(y) * 0.5);
     posCam.set(olhar.x - fx * dist * Math.cos(p), olhar.y + dist * Math.sin(p), olhar.z - fz * dist * Math.cos(p));
+    // se uma coluna ficar entre o jogador e a câmera, aproxima a câmera
+    for (const c of jogo.colunas) {
+      const sx = posCam.x - olhar.x;
+      const sz = posCam.z - olhar.z;
+      const tam2 = sx * sx + sz * sz;
+      const t = Math.max(0, Math.min(1, ((c.x - olhar.x) * sx + (c.z - olhar.z) * sz) / tam2));
+      const px = olhar.x + sx * t - c.x;
+      const pz = olhar.z + sz * t - c.z;
+      if (px * px + pz * pz < (c.raio + 0.6) * (c.raio + 0.6)) {
+        const novo = Math.max(0.15, t - (c.raio + 0.8) / Math.sqrt(tam2));
+        posCam.x = olhar.x + sx * novo;
+        posCam.z = olhar.z + sz * novo;
+        posCam.y = olhar.y + (posCam.y - olhar.y) * novo;
+      }
+    }
     const r = Math.hypot(posCam.x, posCam.z);
     if (r > 29.5) {
       posCam.x *= 29.5 / r;
