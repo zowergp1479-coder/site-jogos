@@ -2,6 +2,12 @@
 // Para adicionar um jogo novo, copie um bloco { ... } e mude os dados.
 const jogos = [
   {
+    nome: "Célula Arena",
+    categoria: "Arena",
+    pasta: "celula-arena",
+    capa: "img/capa-celula-arena.png"
+  },
+  {
     nome: "Cobrinha",
     categoria: "Clássico",
     pasta: "cobrinha",        // nome da pasta dentro de /jogos/
