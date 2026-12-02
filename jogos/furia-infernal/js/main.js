@@ -8,7 +8,7 @@ import { criarArena } from './arena.js';
 import { iniciarEfeitos, atualizarEfeitos, particulas, ondaDeChoque } from './efeitos.js';
 import { criarJogador, removerJogador, atualizarJogador, pular, esquivar, aplicarEquipamento, recalcularAtributos } from './player.js';
 import { atualizarInimigos, atualizarOrbes, gerarChefe, limparInimigos, surgirGrupo } from './enemies.js';
-import { atacar, especial, atualizarCombate, aoMatar } from './combat.js';
+import { atacar, atacarPesado, habilidade, especial, atualizarCombate, aoMatar, nomesHabilidades, listaDeGolpes } from './combat.js';
 import * as ui from './ui.js';
 import { progresso, carregar, salvar, ganharXp, subirNiveis, infoTier } from './progression.js';
 import { iniciarAudio, somLevelUp, somOrbe, somMorte } from './audio.js';
@@ -108,6 +108,8 @@ function trocarClasse(classe) {
   jogo.jogador = criarJogador(classe);
   cena.add(jogo.jogador.raiz);
   ui.marcarClasse(classe);
+  ui.configurarHabilidades(nomesHabilidades(classe));
+  ui.mostrarGolpes(listaDeGolpes(classe));
 }
 
 function comecarPartida() {
@@ -121,6 +123,7 @@ function comecarPartida() {
   j.ataque = null;
   j.giroExtra = 0;
   j.musou = 0;
+  j.recargas = [0, 0];
   j.invencivel = 1;
   recalcularAtributos(j, true);
   jogo.cameraYaw = 0;
@@ -221,7 +224,11 @@ canvas.addEventListener('mousedown', (e) => {
     arrastando = true;
   }
   if (e.button === 0) atacar();
-  else if (e.button === 2) especial();
+  else if (e.button === 2) atacarPesado();
+  else if (e.button === 1) {
+    e.preventDefault();
+    especial();
+  }
 });
 window.addEventListener('mouseup', () => { arrastando = false; });
 document.addEventListener('mousemove', (e) => {
@@ -261,7 +268,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (jogo.estado !== 'jogando') return;
   if (e.code === 'KeyJ') atacar();
-  else if (e.code === 'KeyK' || e.code === 'KeyR') especial();
+  else if (e.code === 'KeyK') atacarPesado();
+  else if (e.code === 'KeyL' || e.code === 'KeyR') especial();
+  else if (e.code === 'KeyU') habilidade(0);
+  else if (e.code === 'KeyI') habilidade(1);
   else if (e.code === 'Space') pular();
   else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') esquivar();
 });
@@ -291,6 +301,77 @@ document.getElementById('botao-menu-derrota').addEventListener('click', voltarMe
 document.getElementById('botao-debug').addEventListener('click', (e) => {
   e.currentTarget.blur();
   tratarSubida(subirNiveis(10), false);
+});
+
+// ---------- Controle (Xbox / PlayStation) ----------
+// Botões no padrão do navegador:
+// 0 = A/✕ pular | 1 = B/○ pesado | 2 = X/□ leve | 3 = Y/△ especial
+// 4 = LB esquiva | 5 = RB habilidade 1 | 6 = LT defender | 7 = RT habilidade 2
+// 8 = Select/Share arsenal | 9 = Start/Options pausa | 14/15 = direcional esq/dir
+const botoesAntes = [];
+
+function lerControle(dt) {
+  const lista = navigator.getGamepads ? navigator.getGamepads() : [];
+  let gp = null;
+  for (const g of lista) {
+    if (g && g.connected) {
+      gp = g;
+      break;
+    }
+  }
+  const c = jogo.controle;
+  if (!gp) {
+    c.x = 0;
+    c.y = 0;
+    c.lt = false;
+    return;
+  }
+  const zona = (v) => (Math.abs(v) < 0.2 ? 0 : v);
+  const botao = (i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
+  const apertou = (i) => botao(i) && !botoesAntes[i];
+
+  c.x = zona(gp.axes[0] || 0);
+  c.y = zona(gp.axes[1] || 0);
+  c.lt = botao(6);
+  const rx = zona(gp.axes[2] || 0);
+  const ry = zona(gp.axes[3] || 0);
+  for (let i = 0; i < gp.buttons.length; i++) {
+    if (botao(i)) {
+      jogo.usandoControle = true;
+      break;
+    }
+  }
+
+  if (jogo.estado === 'jogando') {
+    if (rx || ry) girarCamera(rx * 900 * dt, ry * 600 * dt);
+    if (apertou(2)) atacar();
+    if (apertou(1)) atacarPesado();
+    if (apertou(3)) especial();
+    if (apertou(0)) pular();
+    if (apertou(4)) esquivar();
+    if (apertou(5)) habilidade(0);
+    if (apertou(7)) habilidade(1);
+    if (apertou(9)) pausar();
+    else if (apertou(8)) abrirArsenal();
+  } else if (jogo.estado === 'menu') {
+    if (apertou(14)) trocarClasse('lutador');
+    if (apertou(15)) trocarClasse('guerreiro');
+    if (apertou(0) || apertou(9)) comecarPartida();
+  } else if (jogo.estado === 'pausado') {
+    if (apertou(0) || apertou(9) || apertou(1)) continuar();
+    else if (apertou(8)) abrirArsenal();
+  } else if (jogo.estado === 'arsenal') {
+    if (apertou(1) || apertou(8) || apertou(9)) fecharArsenal();
+  } else if (jogo.estado === 'derrota') {
+    if (apertou(0) || apertou(9)) comecarPartida();
+    else if (apertou(1)) voltarMenu();
+  }
+  for (let i = 0; i < gp.buttons.length; i++) botoesAntes[i] = botao(i);
+}
+
+window.addEventListener('gamepadconnected', () => {
+  jogo.usandoControle = true;
+  ui.aviso('CONTROLE CONECTADO', '', 'aviso-equip');
 });
 
 // ---------- Câmera ----------
@@ -370,6 +451,7 @@ function loop(agora) {
   ultimo = agora;
   jogo.tempo += dt;
   const j = jogo.jogador;
+  lerControle(dt);
 
   if (jogo.estado === 'jogando') {
     // hitstop: o jogo quase congela por alguns milésimos
@@ -424,7 +506,7 @@ function loop(agora) {
   atualizarCamera(dt);
 
   if (jogo.estado === 'jogando') {
-    ui.mostrarDica(document.pointerLockElement !== canvas);
+    ui.mostrarDica(document.pointerLockElement !== canvas && !jogo.usandoControle);
     ui.atualizarHUD();
     ui.atualizarNumeros(dt);
     ui.desenharRadar();
