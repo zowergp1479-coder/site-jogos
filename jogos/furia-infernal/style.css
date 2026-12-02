@@ -810,3 +810,112 @@
 #botao-melhor {
   align-self: flex-start;
 }
+
+/* ---- habilidades (embaixo, no meio) ---- */
+#habilidades {
+  position: absolute;
+  bottom: 1.8cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.8cqw;
+}
+
+.hab {
+  position: relative;
+  width: 11cqw;
+  padding: 0.4cqw 0.6cqw;
+  background: rgba(20, 2, 2, 0.75);
+  border: 0.2cqw solid #5a2a1a;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+  overflow: hidden;
+  --recarga: 0;
+}
+
+/* parte escura = tempo que falta */
+.hab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  transform-origin: left;
+  transform: scaleX(var(--recarga));
+}
+
+.hab.pronta {
+  border-color: var(--ouro);
+  box-shadow: 0 0 0.8cqw rgba(255, 160, 0, 0.6);
+}
+
+.hab-tecla {
+  font-size: 1.2cqw;
+  color: #ff9a5a;
+}
+
+.hab-nome {
+  font-family: 'Bangers', cursive;
+  font-size: 1.45cqw;
+  letter-spacing: 0.05cqw;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.hab-tempo {
+  position: absolute;
+  right: 0.5cqw;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  font-family: 'Bangers', cursive;
+  font-size: 2.2cqw;
+  color: #fff;
+}
+
+/* ---- lista de golpes (pausa) ---- */
+.golpes-caixa {
+  width: 50cqw;
+  padding: 0.8cqw 1.2cqw;
+  background: rgba(40, 6, 4, 0.85);
+  border: 0.2cqw solid #5a2a1a;
+  text-align: left;
+}
+
+.golpes-titulo {
+  font-family: 'Bangers', cursive;
+  font-size: 2cqw;
+  color: var(--ouro);
+}
+
+.golpes-titulo small {
+  font-family: 'Teko', sans-serif;
+  font-size: 1.3cqw;
+  color: #c9a88a;
+}
+
+#lista-golpes div {
+  display: flex;
+  gap: 1cqw;
+  font-size: 1.5cqw;
+  line-height: 1.15;
+}
+
+#lista-golpes b {
+  width: 12cqw;
+  flex: none;
+  color: #ff9a5a;
+  font-weight: 600;
+}
+
+#menu-pausa .titulo-tela {
+  font-size: 4.5cqw;
+}
+
+#menu-pausa {
+  gap: 0.8cqw;
+}
+
+#menu-pausa .botao-jogo:not(.botao-secundario) {
+  font-size: 2.4cqw;
+}
