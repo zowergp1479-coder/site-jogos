@@ -2,7 +2,7 @@
 // Para adicionar um jogo novo, copie um bloco { ... } e mude os dados.
 const jogos = [
   {
-    nome: "Célula Arena",
+    nome: "Cells Game",
     categoria: "Arena",
     pasta: "celula-arena",
     capa: "img/capa-celula-arena.png"
