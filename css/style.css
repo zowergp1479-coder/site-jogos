@@ -271,6 +271,42 @@ canvas {
   line-height: 1.7;
 }
 
+/* Botões de toque (só aparecem no celular/tablet) */
+.controles-toque {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 20px;
+}
+
+.controles-toque div {
+  display: flex;
+  gap: 8px;
+}
+
+.controles-toque button {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+  font-family: 'Press Start 2P', monospace;
+  background-color: var(--roxo-escuro);
+  color: var(--amarelo);
+  border: 3px solid var(--amarelo);
+  touch-action: manipulation;
+}
+
+.controles-toque button:active {
+  background-color: var(--amarelo);
+  color: var(--roxo-escuro);
+}
+
+@media (pointer: coarse) {
+  .controles-toque {
+    display: flex;
+  }
+}
+
 /* Espaço reservado para anúncio (longe dos controles do jogo) */
 .espaco-anuncio {
   min-height: 90px;
