@@ -2,10 +2,22 @@
 // Para adicionar um jogo novo, copie um bloco { ... } e mude os dados.
 const jogos = [
   {
-    nome: "Jogo Modelo",
-    categoria: "Exemplo",
-    pasta: "modelo",          // nome da pasta dentro de /jogos/
-    capa: "img/capa-modelo.png"
+    nome: "Cobrinha",
+    categoria: "Clássico",
+    pasta: "cobrinha",        // nome da pasta dentro de /jogos/
+    capa: "img/capa-cobrinha.png"
+  },
+  {
+    nome: "Pulo Pixel",
+    categoria: "Plataforma",
+    pasta: "pulo-pixel",
+    capa: "img/capa-pulo-pixel.png"
+  },
+  {
+    nome: "Moto Turbo",
+    categoria: "Corrida",
+    pasta: "moto-turbo",
+    capa: "img/capa-moto-turbo.png"
   }
 ];
 
