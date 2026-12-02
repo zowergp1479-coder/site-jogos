@@ -5,12 +5,13 @@ Site de jogos feitos do zero em HTML, CSS e JavaScript.
 ## Estrutura
 
 ```
-index.html          página inicial (lista de jogos)
+index.html          página inicial (apresentação do site)
+jogos.html          página com todos os jogos
 sobre.html          página Sobre
 contato.html        página Contato
 privacidade.html    Política de Privacidade (exigida pelo AdSense)
 css/style.css       estilo de todas as páginas
-js/jogos.js         lista de jogos que aparece na página inicial
+js/jogos.js         lista de jogos que aparece na página de jogos
 img/                capas dos jogos
 jogos/modelo/       modelo de página de jogo (copiar para cada jogo novo)
 ```

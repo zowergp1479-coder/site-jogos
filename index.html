@@ -4,33 +4,74 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mundo Setup - Jogos Online Grátis</title>
-  <meta name="description" content="Jogos online grátis feitos por mim. Jogue direto no navegador, sem baixar nada.">
+  <meta name="description" content="Jogos originais e grátis para jogar direto no navegador, sem baixar nada.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
   <header class="topo">
-    <a href="index.html" class="logo">Mundo Setup</a>
+    <a href="index.html" class="logo">MUNDO SETUP</a>
     <nav>
       <a href="index.html">Início</a>
+      <a href="jogos.html">Jogos</a>
       <a href="sobre.html">Sobre</a>
       <a href="contato.html">Contato</a>
     </nav>
   </header>
 
-  <main>
-    <h1>Jogos</h1>
-    <p class="subtitulo">Jogos simples para jogar direto no navegador.</p>
+  <!-- Parte principal (apresentação) -->
+  <section class="hero fundo-grade">
+    <p class="bem-vindo">WELCOME TO</p>
+    <h1 class="titulo-grande">MUNDO<br>SETUP</h1>
+    <p class="frase">Jogos originais para jogar no navegador</p>
 
-    <!-- Os cards dos jogos são criados pelo arquivo js/jogos.js -->
-    <div id="lista-jogos" class="grade"></div>
-  </main>
+    <div class="botoes">
+      <a href="jogos.html" class="botao">JOGAR AGORA</a>
+      <a href="sobre.html" class="botao botao-vazado">SOBRE</a>
+    </div>
+
+    <p class="press-start">&#9654; PRESS START</p>
+  </section>
+
+  <!-- Vantagens do site -->
+  <section class="secao">
+    <h2 class="titulo-secao">POR QUE JOGAR AQUI</h2>
+    <div class="grade-3">
+      <div class="caixa">
+        <div class="icone-pixel"></div>
+        <p>100% grátis<br>sem cadastro</p>
+      </div>
+      <div class="caixa">
+        <div class="icone-pixel"></div>
+        <p>Sem download<br>joga no navegador</p>
+      </div>
+      <div class="caixa">
+        <div class="icone-pixel"></div>
+        <p>Jogos feitos<br>do zero</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Novos jogos -->
+  <section class="secao fundo-grade">
+    <h2 class="titulo-secao">NOVOS JOGOS</h2>
+    <div class="grade-3">
+      <div class="caixa caixa-jogo"><p>Em breve</p></div>
+      <div class="caixa caixa-jogo"><p>Em breve</p></div>
+      <div class="caixa caixa-jogo"><p>Em breve</p></div>
+    </div>
+    <div class="centro">
+      <a href="jogos.html" class="botao">VER TODOS OS JOGOS</a>
+    </div>
+  </section>
 
   <footer class="rodape">
     <a href="privacidade.html">Política de Privacidade</a>
     <span>© 2026 Mundo Setup</span>
   </footer>
 
-  <script src="js/jogos.js"></script>
 </body>
 </html>
