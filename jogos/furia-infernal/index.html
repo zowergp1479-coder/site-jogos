@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fúria Infernal - Jogo de Ação 3D Grátis no Navegador - Mundo Setup</title>
+  <meta name="description" content="Hack and slash 3D no navegador: escolha Lutador ou Guerreiro, faça combos de centenas de golpes contra hordas infinitas do inferno e evolua até o nível 500.">
+  <link rel="canonical" href="https://www.mundosetup.com.br/jogos/furia-infernal/">
+  <!-- Prévia quando o link é compartilhado (WhatsApp, Discord, redes sociais) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mundo Setup">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Fúria Infernal - Jogo de Ação 3D Grátis no Navegador - Mundo Setup">
+  <meta property="og:description" content="Hack and slash 3D no navegador: combos de centenas de golpes contra hordas infinitas do inferno. Evolua até o nível 500.">
+  <meta property="og:url" content="https://www.mundosetup.com.br/jogos/furia-infernal/">
+  <meta property="og:image" content="https://www.mundosetup.com.br/img/compartilhar.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <!-- Estilo próprio deste jogo (não usa as cores do site) -->
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Teko:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Three.js vem de um CDN (não ocupa espaço no site) -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+
+  <header class="topo">
+    <a href="../../index.html" class="logo">MUNDO SETUP</a>
+    <nav>
+      <a href="../../index.html">Início</a>
+      <a href="../../jogos.html">Jogos</a>
+      <a href="../../sobre.html">Sobre</a>
+      <a href="../../contato.html">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="titulo-secao">FÚRIA INFERNAL</h1>
+
+    <div class="area-jogo">
+      <div class="tela-jogo" id="tela-jogo">
+        <!-- O jogo 3D é desenhado aqui -->
+        <canvas id="tela"></canvas>
+
+        <!-- ================= HUD ================= -->
+        <div id="hud" class="escondido">
+          <button id="botao-debug" title="Só para testes">+10 NÍVEIS</button>
+
+          <div id="chefe" class="escondido">
+            <span id="chefe-nome"></span>
+            <div class="barra-chefe"><i id="chefe-vida"></i></div>
+            <div class="barra-guarda"><i id="chefe-guarda"></i></div>
+          </div>
+
+          <canvas id="radar" width="150" height="150"></canvas>
+          <div id="numeros"></div>
+          <div id="avisos"></div>
+          <div id="dica-camera" class="escondido">CLIQUE NA ARENA PARA CONTROLAR A CÂMERA</div>
+
+          <div id="combo" class="escondido">
+            <div id="combo-num">0</div>
+            <div class="combo-hits">HITS</div>
+            <div id="combo-mult">XP x1.0</div>
+            <div class="combo-tempo"><i id="combo-tempo"></i></div>
+          </div>
+
+          <div id="painel-jogador">
+            <div id="nome-golpe"></div>
+            <div class="linha-painel">
+              <div class="retrato">
+                <!-- Lutador -->
+                <svg id="retrato-lutador" viewBox="0 0 64 64">
+                  <path d="M32 6 C40 6 46 12 46 22 L46 34 C46 44 40 52 32 52 C24 52 18 44 18 34 L18 22 C18 12 24 6 32 6Z" fill="#c68a5f"/>
+                  <path d="M16 18 L22 2 L27 13 L32 0 L37 13 L42 2 L48 18 L44 16 L20 16Z" fill="#ece4d8"/>
+                  <rect x="17" y="19" width="30" height="5" fill="#b01818"/>
+                  <path d="M47 21 L60 17 L56 25Z" fill="#b01818"/>
+                  <rect x="23" y="29" width="7" height="3" fill="#ff3a1a"/>
+                  <rect x="34" y="29" width="7" height="3" fill="#ff3a1a"/>
+                  <path d="M26 42 L38 42" stroke="#5a2a1a" stroke-width="2"/>
+                  <path d="M10 64 L18 54 L32 58 L46 54 L54 64Z" fill="#1c1a24"/>
+                </svg>
+                <!-- Guerreiro -->
+                <svg id="retrato-guerreiro" class="escondido" viewBox="0 0 64 64">
+                  <path d="M14 4 L20 22 L14 22Z" fill="#c9ccd2"/>
+                  <path d="M50 4 L44 22 L50 22Z" fill="#c9ccd2"/>
+                  <path d="M16 20 L48 20 L50 40 L44 52 L20 52 L14 40Z" fill="#6a7078"/>
+                  <rect x="20" y="30" width="24" height="4" fill="#ffc040"/>
+                  <path d="M30 8 L34 8 L35 20 L29 20Z" fill="#ffc040"/>
+                  <path d="M22 40 L42 40 L38 48 L26 48Z" fill="#3a3f46"/>
+                  <path d="M8 64 L16 52 L32 56 L48 52 L56 64Z" fill="#3a3f46"/>
+                </svg>
+              </div>
+              <div class="barras">
+                <div class="linha-nivel"><span id="hud-classe">LUTADOR</span><span id="hud-nivel">NV 1</span></div>
+                <div class="barra barra-hp"><i id="barra-hp"></i><span id="texto-hp"></span></div>
+                <div class="barra barra-musou" id="caixa-musou"><i id="barra-musou"></i><span class="musou-pronto">MUSOU! [K]</span></div>
+                <div class="barra barra-xp"><i id="barra-xp"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= MENU INICIAL ================= -->
+        <div id="menu-inicial" class="tela-menu menu-lado">
+          <h2 class="logo-jogo">FÚRIA<span>INFERNAL</span></h2>
+          <p class="subtitulo">ESCOLHA SUA CLASSE</p>
+          <div class="classes">
+            <button class="classe" data-classe="lutador">
+              <span class="classe-nome">LUTADOR</span>
+              <span class="classe-desc">Artista marcial demoníaco. Socos e chutes muito rápidos para multiplicar combos.</span>
+              <span class="classe-estrelas">VELOCIDADE ★★★★★ · FORÇA ★★★ · DEFESA ★★</span>
+            </button>
+            <button class="classe" data-classe="guerreiro">
+              <span class="classe-nome">GUERREIRO</span>
+              <span class="classe-desc">Samurai pesado. Cortes largos em área, muito dano e mais resistência.</span>
+              <span class="classe-estrelas">VELOCIDADE ★★★ · FORÇA ★★★★★ · DEFESA ★★★★</span>
+            </button>
+          </div>
+          <p id="info-salvo"></p>
+          <button id="botao-jogar" class="botao-jogo">LUTAR!</button>
+          <p class="controles">WASD mover · Mouse câmera · Clique / J atacar · Botão direito / K especial · Espaço pular · Shift esquiva · Tab arsenal · Esc pausa</p>
+        </div>
+
+        <!-- ================= PAUSA ================= -->
+        <div id="menu-pausa" class="tela-menu escondido">
+          <h2 class="titulo-tela">PAUSA</h2>
+          <button id="botao-continuar" class="botao-jogo">CONTINUAR</button>
+          <button id="botao-arsenal-pausa" class="botao-jogo botao-secundario">ARSENAL</button>
+          <button id="botao-menu-pausa" class="botao-jogo botao-secundario">MENU</button>
+        </div>
+
+        <!-- ================= ARSENAL ================= -->
+        <div id="arsenal" class="escondido">
+          <div class="arsenal-painel">
+            <div class="arsenal-topo">
+              <h2>ARSENAL · <span id="ars-classe"></span></h2>
+              <button id="botao-fechar-arsenal" class="botao-jogo botao-pequeno">VOLTAR [TAB]</button>
+            </div>
+            <div class="arsenal-corpo">
+              <div class="arsenal-info">
+                <div><span>NÍVEL</span><b id="ars-nivel"></b></div>
+                <div><span>XP</span><b id="ars-xp"></b></div>
+                <div><span>ATAQUE</span><b id="ars-atk"></b></div>
+                <div><span>DEFESA</span><b id="ars-def"></b></div>
+                <div><span>VIDA</span><b id="ars-hp"></b></div>
+                <div><span>VELOCIDADE</span><b id="ars-vel"></b></div>
+                <div><span>CRÍTICO</span><b id="ars-crit"></b></div>
+                <div><span>RECORDE COMBO</span><b id="ars-recorde"></b></div>
+                <div><span>ABATES</span><b id="ars-abates"></b></div>
+                <p class="ars-equipado">ARMA: <b id="ars-arma"></b><br>ARMADURA: <b id="ars-armadura"></b></p>
+                <p class="ars-proximo">PRÓXIMO: <span id="ars-proximo"></span></p>
+              </div>
+              <div class="arsenal-lista">
+                <div id="ars-grade"></div>
+                <div id="ars-detalhe"></div>
+                <button id="botao-melhor" class="botao-jogo botao-pequeno botao-secundario">USAR O MELHOR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= DERROTA ================= -->
+        <div id="tela-derrota" class="tela-menu escondido">
+          <h2 class="titulo-tela titulo-derrota">VOCÊ CAIU</h2>
+          <div class="resumo">
+            <div><span>ABATES</span><b id="der-abates"></b></div>
+            <div><span>MAIOR COMBO</span><b id="der-combo"></b></div>
+            <div><span>XP GANHO</span><b id="der-xp"></b></div>
+            <div><span>NÍVEL</span><b id="der-nivel"></b></div>
+          </div>
+          <p class="aviso-salvo">Seu nível e equipamentos ficam salvos.</p>
+          <button id="botao-de-novo" class="botao-jogo">LUTAR DE NOVO</button>
+          <button id="botao-menu-derrota" class="botao-jogo botao-secundario">MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="barra-jogo">
+      <button id="botao-tela-cheia" class="botao">TELA CHEIA</button>
+    </div>
+
+    <div class="info-jogo">
+      <h2>Como jogar</h2>
+      <p><b>WASD</b> anda, o <b>mouse</b> gira a câmera (clique na arena para prender o mouse; <b>Esc</b> solta e pausa).</p>
+      <p><b>Clique esquerdo</b> ou <b>J</b> ataca: aperte várias vezes para fazer o combo de 5 golpes. O personagem mira sozinho no inimigo mais perto à frente.</p>
+      <p><b>Botão direito</b>, <b>K</b> ou <b>R</b> solta o golpe especial quando a barra azul (Musou) estiver cheia.</p>
+      <p><b>Espaço</b> pula (dá para atacar no ar) e <b>Shift</b> faz a esquiva rápida, que deixa você invencível por um instante.</p>
+      <p><b>Tab</b> ou <b>C</b> abre o Arsenal. A cada 10 níveis você ganha uma arma e uma armadura novas, até o nível 500. Seu progresso fica salvo neste navegador.</p>
+      <p>Jogo feito para computador (teclado e mouse).</p>
+    </div>
+
+    <!-- Espaço do anúncio: só colocar o código do AdSense aqui depois da aprovação -->
+    <div class="espaco-anuncio">anúncio</div>
+  </main>
+
+  <footer class="rodape">
+    <a href="../../privacidade.html">Política de Privacidade</a>
+    <span>© 2026 Mundo Setup</span>
+  </footer>
+
+  <script src="../../js/tela-cheia.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
