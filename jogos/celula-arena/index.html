@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Célula Arena - Mundo Setup</title>
-  <meta name="description" content="Jogue Célula Arena grátis no navegador: coma, cresça e divida-se para dominar a arena.">
+  <title>Cells Game - Mundo Setup</title>
+  <meta name="description" content="Jogue Cells Game grátis no navegador: coma, cresça, divida-se, suba de nível e domine a arena.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../../css/style.css">
   <!-- Estilo próprio deste jogo (não usa as cores do site) -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -25,25 +26,115 @@
   </header>
 
   <main>
-    <h1 class="titulo-secao">CÉLULA ARENA</h1>
+    <h1 class="titulo-secao">CELLS GAME</h1>
 
     <!-- O jogo é desenhado neste canvas pelo arquivo jogo.js -->
     <div class="area-jogo">
       <div class="tela-jogo">
         <canvas id="tela" width="800" height="450"></canvas>
 
-        <!-- Menu do jogo (fica por cima do jogo, também em tela cheia) -->
-        <div id="menu" class="menu-celula">
-          <h2>CÉLULA ARENA</h2>
-          <p id="resultado" class="resultado"></p>
-          <input id="nome" type="text" maxlength="12" placeholder="Seu nome">
-          <button data-modo="todos" class="botao-todos">TODOS CONTRA TODOS</button>
-          <button data-modo="equipes" class="botao-equipes">EQUIPES</button>
-          <p class="dica">Mouse: mover · Espaço: dividir · W: soltar massa · M: som</p>
+        <!-- ================= MENU DO JOGO ================= -->
+        <div id="menu" class="menu-cells">
+
+          <!-- Topo -->
+          <div class="menu-topo">
+            <!-- Sem perfil -->
+            <button id="botao-criar-perfil" class="perfil sem-perfil">
+              <svg viewBox="0 0 64 64" class="icone"><circle cx="32" cy="32" r="18"/><g stroke-width="6" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="13" y1="13" x2="17" y2="17"/><line x1="47" y1="47" x2="51" y2="51"/><line x1="51" y1="13" x2="47" y2="17"/><line x1="13" y1="51" x2="17" y2="47"/></g></svg>
+              <span>ENTRAR OU CRIAR PERFIL</span>
+            </button>
+            <!-- Com perfil -->
+            <button id="botao-perfil" class="perfil com-perfil">
+              <canvas id="avatar" width="120" height="120"></canvas>
+              <span id="perfil-nome">Nome</span>
+              <span id="perfil-nivel" class="nivel">nível 1</span>
+            </button>
+
+            <h2 class="logo">CELLS<span class="logo-celula"><i></i><i></i></span>GAME</h2>
+
+            <div class="menu-icones">
+              <button data-painel="ranking">
+                <svg viewBox="0 0 64 64" class="icone"><path d="M8 20l12 12 12-20 12 20 12-12-6 30H14z"/><rect x="14" y="54" width="36" height="6" rx="2"/></svg>
+                <span>Ranking</span>
+              </button>
+              <button data-painel="conquistas">
+                <svg viewBox="0 0 64 64" class="icone"><path d="M18 8h28v14a14 14 0 0 1-28 0z"/><path d="M18 12H8a10 10 0 0 0 10 12M46 12h10a10 10 0 0 1-10 12" fill="none" stroke-width="5"/><rect x="28" y="36" width="8" height="12"/><rect x="18" y="48" width="28" height="8" rx="2"/></svg>
+                <span>Conquistas</span>
+              </button>
+              <button data-painel="amigos">
+                <svg viewBox="0 0 64 64" class="icone"><circle cx="20" cy="22" r="11"/><circle cx="44" cy="22" r="11"/><circle cx="32" cy="44" r="13"/></svg>
+                <span>Amigos</span>
+              </button>
+              <button data-painel="evolucao">
+                <svg viewBox="0 0 64 64" class="icone"><circle cx="32" cy="34" r="22"/><path d="M20 22l6 8 6-12 6 12 6-8-2 14H22z" fill="#FFC93C"/></svg>
+                <span>Evolução</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Centro -->
+          <div class="menu-centro">
+            <div class="seletor-modo">
+              <button id="modo-anterior" class="seta" aria-label="Modo anterior"><svg viewBox="0 0 40 40"><path d="M30 6v28L6 20z"/></svg></button>
+              <span id="nome-modo">Todos contra todos</span>
+              <button id="modo-proximo" class="seta" aria-label="Próximo modo"><svg viewBox="0 0 40 40"><path d="M10 6v28l24-14z"/></svg></button>
+            </div>
+            <button id="botao-jogar" class="botao-jogar" aria-label="Jogar">
+              <svg viewBox="0 0 64 64"><path d="M22 14v36l30-18z" stroke-width="6" stroke-linejoin="round"/></svg>
+            </button>
+            <p id="resultado" class="resultado"></p>
+          </div>
+
+          <!-- Rodapé -->
+          <div class="menu-rodape">
+            <div class="moedas com-perfil">
+              <span id="moedas-texto">0</span>
+              <div class="moeda">$</div>
+            </div>
+
+            <div class="barra-equip">
+              <span class="rotulo">EQUIP</span>
+              <button class="slot" data-slot="0">+</button>
+              <button class="slot" data-slot="1">+</button>
+              <button class="slot" data-slot="2">+</button>
+              <span class="rotulo">PODER</span>
+              <button class="slot" data-slot="poder">+</button>
+              <button class="slot alerta" data-painel="conquistas"><span id="alerta-conquistas">0</span>!</button>
+            </div>
+
+            <div class="botoes-redondos">
+              <button id="botao-som" class="redondo" aria-label="Som">
+                <svg viewBox="0 0 64 64"><path d="M10 24h10l14-12v40L20 40H10z"/><path id="ondas-som" d="M42 22a14 14 0 0 1 0 20M48 16a22 22 0 0 1 0 32" fill="none" stroke-width="5" stroke-linecap="round"/></svg>
+              </button>
+              <button class="redondo" data-painel="ajustes" aria-label="Ajustes">
+                <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="12" fill="none" stroke-width="7"/><g stroke-width="8" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="14"/><line x1="32" y1="50" x2="32" y2="58"/><line x1="6" y1="32" x2="14" y2="32"/><line x1="50" y1="32" x2="58" y2="32"/><line x1="14" y1="14" x2="19" y2="19"/><line x1="45" y1="45" x2="50" y2="50"/><line x1="50" y1="14" x2="45" y2="19"/><line x1="14" y1="50" x2="19" y2="45"/></g></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Faixa de baixo: XP (com perfil) ou aviso (sem perfil) -->
+          <div class="faixa-xp">
+            <div id="xp-preenchido" class="xp-preenchido"></div>
+            <span id="xp-texto">CRIE UM PERFIL para subir de nível</span>
+          </div>
+
+          <!-- Painel que abre por cima (ranking, conquistas, loja...) -->
+          <div id="painel" class="painel escondido">
+            <div class="painel-topo">
+              <button id="fechar-painel" class="voltar">&#8249; VOLTAR</button>
+              <h3 id="painel-titulo"></h3>
+              <span id="painel-moedas" class="painel-moedas"></span>
+            </div>
+            <div id="painel-conteudo" class="painel-conteudo"></div>
+          </div>
         </div>
+
+        <!-- Aviso rápido (ex.: "Item comprado") -->
+        <div id="aviso" class="aviso escondido"></div>
 
         <!-- Botões para celular -->
         <div class="botoes-celula">
+          <button data-acao="poder">PODER</button>
           <button data-acao="soltar">SOLTAR</button>
           <button data-acao="dividir">DIVIDIR</button>
         </div>
@@ -56,10 +147,10 @@
 
     <div class="info-jogo">
       <h2>Como jogar</h2>
-      <p>Você é uma célula. Mova com o mouse (no celular, arraste o dedo) e coma as bolinhas coloridas para crescer.</p>
-      <p>Células maiores comem as menores: fuja de quem é maior que você e persiga quem é menor. Aperte <b>espaço</b> para se dividir e lançar metade da sua massa para frente, ótimo para pegar alguém de surpresa. Depois de 10 segundos os pedaços se juntam de novo. A tecla <b>W</b> solta um pouco de massa.</p>
-      <p>Cuidado com os vírus espinhosos: se você for grande e encostar em um, estoura em vários pedaços. Células pequenas passam por trás deles e ficam protegidas.</p>
-      <p><b>Todos contra todos:</b> fique o maior possível e chegue ao topo do placar. <b>Equipes:</b> células do mesmo time não se comem; ganha o primeiro time a juntar 2500 de massa.</p>
+      <p>Você é uma célula. Mova com o mouse (no celular, arraste o dedo) e coma as bolinhas coloridas para crescer. Células maiores comem as menores: fuja de quem é maior e persiga quem é menor.</p>
+      <p><b>Espaço</b> divide a sua célula e lança metade para frente. <b>W</b> solta um pouco de massa. <b>E</b> usa o seu poder. Depois de 10 segundos os pedaços se juntam. Cuidado com os vírus espinhosos: se você for grande e encostar, estoura em pedaços.</p>
+      <p>Crie um perfil para ganhar <b>XP</b> e subir até o <b>nível 59</b>, juntar <b>moedas</b>, comprar equipamentos e poderes na loja, liberar skins na aba Evolução e resgatar as recompensas das conquistas. O progresso fica salvo neste navegador.</p>
+      <p><b>Todos contra todos:</b> fique o maior possível. <b>Equipes:</b> células do mesmo time não se comem; ganha o primeiro time a juntar 2500 de massa.</p>
     </div>
 
     <!-- Espaço do anúncio: só colocar o código do AdSense aqui depois da aprovação -->
@@ -72,6 +163,10 @@
   </footer>
 
   <script src="../../js/tela-cheia.js"></script>
+  <script src="progresso.js"></script>
+  <script src="skins.js"></script>
+  <script src="loja.js"></script>
   <script src="jogo.js"></script>
+  <script src="menu.js"></script>
 </body>
 </html>

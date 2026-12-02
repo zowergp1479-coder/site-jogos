@@ -1,113 +1,586 @@
-/* Estilo próprio da Célula Arena (separado do visual do site) */
+/* =====================================================
+   CELLS GAME - estilo próprio (separado do visual do site)
+   As medidas usam "cqw": 1cqw = 1% da largura do jogo.
+   Assim o menu cresce junto em tela cheia e diminui no celular.
+   ===================================================== */
 
-/* Caixa que segura o jogo e o menu por cima dele */
 .tela-jogo {
   position: relative;
-  display: inline-block;
+  width: 800px;
+  max-width: 100%;
   line-height: 0;
+  container-type: inline-size;
+  --verde-agua: #4ECDC4;
+  --coral: #FF6B6B;
+  --coral-escuro: #E84A5F;
+  --ouro: #FFC93C;
+  --fundo-menu: rgba(14, 36, 40, 0.9);
+  --caixa: rgba(0, 0, 0, 0.28);
+  --texto: #E8F6F6;
 }
 
-/* Menu por cima do jogo */
-.menu-celula {
+.tela-jogo canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.area-jogo:fullscreen .tela-jogo {
+  width: min(100vw, calc(100vh * 800 / 450));
+  max-width: none;
+}
+
+/* Os canvas do menu (avatar e prévias) não usam a moldura do site */
+.menu-cells canvas {
+  border: none;
+  background: transparent;
+  max-width: none;
+}
+
+.tela-jogo button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.escondido {
+  display: none !important;
+}
+
+/* ---------- Menu ---------- */
+.menu-cells {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
+  background-color: var(--fundo-menu);
+  backdrop-filter: blur(4px);
+  font-family: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  color: var(--texto);
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+/* Mostra/esconde partes dependendo de ter perfil */
+.menu-cells:not(.logado) .com-perfil { display: none !important; }
+.menu-cells.logado .sem-perfil { display: none !important; }
+
+.icone {
+  fill: var(--verde-agua);
+  stroke: var(--verde-agua);
+}
+
+/* Topo */
+.menu-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 2cqw 2.5cqw 0;
+}
+
+.perfil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqw;
+  background: none;
+  border: none;
+  color: var(--verde-agua);
+  font-size: 1.6cqw;
+  width: 20cqw;
+}
+
+.perfil .icone { width: 6.5cqw; height: 6.5cqw; }
+.perfil canvas { width: 6.5cqw; height: 6.5cqw; }
+.perfil .nivel { color: var(--ouro); font-size: 1.4cqw; }
+.perfil:hover { filter: brightness(1.2); }
+
+.logo {
+  margin: 1.5cqw 0 0;
+  font-size: 6cqw;
+  font-weight: 600;
+  letter-spacing: 0.4cqw;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+}
+
+/* A "célula se dividindo" no meio do logo */
+.logo-celula {
+  position: relative;
+  width: 6cqw;
+  height: 4.5cqw;
+}
+
+.logo-celula i {
+  position: absolute;
+  top: 0;
+  width: 4.5cqw;
+  height: 4.5cqw;
+  border-radius: 50%;
+  border: 0.5cqw solid #FFFFFF;
+  box-sizing: border-box;
+}
+
+.logo-celula i:first-child { left: 0; background-color: var(--coral); }
+.logo-celula i:last-child { right: 0; background-color: var(--verde-agua); }
+
+.menu-icones {
+  display: flex;
+  gap: 1.5cqw;
+}
+
+.menu-icones button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4cqw;
+  background: none;
+  border: none;
+  color: var(--verde-agua);
+  font-size: 1.5cqw;
+}
+
+.menu-icones .icone { width: 5cqw; height: 5cqw; }
+.menu-icones button:hover { filter: brightness(1.25); }
+
+/* Centro */
+.menu-centro {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  background-color: rgba(242, 244, 248, 0.82);
-  font-family: 'Trebuchet MS', Arial, sans-serif;
-  line-height: normal;
-  color: #2D3047;
+  gap: 1.5cqw;
 }
 
-.menu-celula.escondido {
-  display: none;
+.seletor-modo {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  font-size: 3.4cqw;
+  color: var(--coral);
 }
 
-.menu-celula h2 {
-  font-size: 44px;
-  margin: 0;
-  color: #2D3047;
-}
-
-.menu-celula .resultado {
-  font-size: 16px;
-  font-weight: bold;
-  color: #E8505B;
-  margin: 0;
-  min-height: 20px;
-}
-
-.menu-celula input {
-  font-size: 20px;
-  padding: 10px 16px;
-  width: 260px;
-  border: 3px solid #2D3047;
-  border-radius: 30px;
+#nome-modo {
+  width: 32cqw;
   text-align: center;
-  outline: none;
-  font-family: inherit;
 }
 
-.menu-celula button {
-  width: 300px;
-  padding: 12px 24px;
-  font-size: 17px;
-  font-weight: bold;
-  font-family: inherit;
-  color: #FFFFFF;
+.seta {
+  background: none;
   border: none;
-  border-radius: 30px;
-  cursor: pointer;
+  padding: 0;
 }
 
-.botao-todos {
-  background-color: #4ECDC4;
-  box-shadow: 0 4px 0 #2A9D8F;
+.seta svg {
+  width: 4.5cqw;
+  height: 4.5cqw;
+  fill: var(--coral);
 }
 
-.botao-equipes {
-  background-color: #FF6B6B;
-  box-shadow: 0 4px 0 #C94F4F;
+.seta:hover svg { fill: var(--coral-escuro); }
+
+.botao-jogar {
+  width: 12cqw;
+  height: 12cqw;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--coral-escuro);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s;
 }
 
-.menu-celula button:active {
-  transform: translateY(3px);
-  box-shadow: none;
+.botao-jogar:hover { transform: scale(1.06); }
+
+.botao-jogar svg {
+  width: 6cqw;
+  height: 6cqw;
+  fill: #FFFFFF;
+  stroke: #1B1F33;
 }
 
-.menu-celula .dica {
-  font-size: 13px;
-  color: #5A5F7A;
+.resultado {
   margin: 0;
+  min-height: 2cqw;
+  font-size: 1.7cqw;
+  color: var(--ouro);
+  text-align: center;
+  max-width: 70cqw;
 }
 
-/* Botões de dividir e soltar (só em telas de toque) */
+/* Rodapé */
+.menu-rodape {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 2.5cqw 1cqw;
+}
+
+.moedas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 600;
+  font-size: 2cqw;
+  color: var(--ouro);
+  width: 14cqw;
+}
+
+.moeda {
+  width: 5.5cqw;
+  height: 5.5cqw;
+  border-radius: 50%;
+  background-color: var(--ouro);
+  border: 0.5cqw solid #E0A100;
+  color: #B87A00;
+  font-size: 2.6cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.menu-cells:not(.logado) .menu-rodape::before {
+  content: "";
+  width: 14cqw;
+}
+
+.barra-equip {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+  background-color: var(--caixa);
+  padding: 0.8cqw 1.5cqw;
+  border-radius: 1.5cqw 1.5cqw 0 0;
+}
+
+.barra-equip .rotulo {
+  font-weight: 600;
+  font-size: 1.6cqw;
+  color: #FFFFFF;
+}
+
+.slot {
+  width: 5.2cqw;
+  height: 5.2cqw;
+  border-radius: 1cqw;
+  border: none;
+  background-color: rgba(0, 0, 0, 0.35);
+  color: var(--ouro);
+  font-size: 2.8cqw;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0;
+  overflow: hidden;
+}
+
+.slot.equipado {
+  font-size: 1cqw;
+  color: #FFFFFF;
+  background-color: rgba(78, 205, 196, 0.35);
+}
+
+.slot:hover { filter: brightness(1.3); }
+
+.slot.alerta {
+  font-size: 2cqw;
+  color: var(--ouro);
+  margin-left: 0.8cqw;
+}
+
+.botoes-redondos {
+  display: flex;
+  gap: 1cqw;
+  width: 14cqw;
+  justify-content: flex-end;
+}
+
+.redondo {
+  width: 5.5cqw;
+  height: 5.5cqw;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--coral-escuro);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.redondo svg {
+  width: 3.2cqw;
+  height: 3.2cqw;
+  fill: #FFFFFF;
+  stroke: #FFFFFF;
+}
+
+.redondo.mudo #ondas-som { display: none; }
+
+/* Faixa de XP */
+.faixa-xp {
+  position: relative;
+  height: 3cqw;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xp-preenchido {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  background-color: rgba(78, 205, 196, 0.55);
+  transition: width 0.8s;
+}
+
+#xp-texto {
+  position: relative;
+  font-weight: 600;
+  font-size: 1.6cqw;
+  letter-spacing: 0.15cqw;
+  color: #F5F0C8;
+}
+
+/* ---------- Painéis (ranking, conquistas, loja...) ---------- */
+.painel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: rgba(10, 28, 31, 0.97);
+}
+
+.painel-topo {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1.5cqw 2.5cqw;
+}
+
+.painel-topo h3 {
+  margin: 0;
+  flex: 1;
+  font-size: 2.4cqw;
+  font-weight: 400;
+  color: var(--verde-agua);
+}
+
+.voltar {
+  background: none;
+  border: none;
+  color: var(--verde-agua);
+  font-size: 2cqw;
+}
+
+.painel-moedas {
+  color: var(--ouro);
+  font-weight: 600;
+  font-size: 2cqw;
+}
+
+.painel-conteudo {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 2.5cqw 2cqw;
+  font-size: 1.6cqw;
+}
+
+/* Grade de cartões (conquistas, loja, skins) */
+.grade-cartoes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1cqw;
+}
+
+.grade-cartoes.tres { grid-template-columns: repeat(3, 1fr); }
+
+.cartao {
+  background-color: var(--caixa);
+  border-radius: 0.8cqw;
+  padding: 1.2cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+  text-align: center;
+  color: var(--texto);
+}
+
+.cartao.pronto { background-color: rgba(78, 205, 196, 0.25); }
+.cartao.bloqueado { opacity: 0.45; }
+
+.cartao h4 {
+  margin: 0;
+  font-size: 1.6cqw;
+  font-weight: 600;
+}
+
+.cartao p {
+  margin: 0;
+  font-size: 1.3cqw;
+  color: #A9C4C6;
+  flex: 1;
+}
+
+.cartao canvas {
+  width: 7cqw;
+  height: 7cqw;
+}
+
+.recompensa {
+  color: var(--ouro);
+  font-weight: 600;
+}
+
+.progresso-texto {
+  font-size: 1.2cqw;
+  color: #A9C4C6;
+}
+
+.botao-acao {
+  border: none;
+  border-radius: 2cqw;
+  padding: 0.6cqw 1.6cqw;
+  font-size: 1.4cqw;
+  font-weight: 600;
+  background-color: var(--coral-escuro);
+  color: #FFFFFF;
+}
+
+.botao-acao.verde { background-color: #1DA89F; }
+.botao-acao.cinza { background-color: #3B4F52; cursor: default; }
+
+/* Categorias da loja */
+.categorias {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+}
+
+.categoria {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  padding: 3cqw 1cqw;
+  background: none;
+  border: 1px solid rgba(78, 205, 196, 0.08);
+  color: var(--texto);
+  font-size: 2cqw;
+}
+
+.categoria:hover { background-color: rgba(78, 205, 196, 0.1); }
+
+.categoria small {
+  display: block;
+  font-size: 1.3cqw;
+  color: #A9C4C6;
+}
+
+.categoria .icone { width: 5cqw; height: 5cqw; }
+
+/* Ranking e listas */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--texto);
+}
+
+.tabela td, .tabela th {
+  padding: 0.8cqw;
+  border-bottom: 1px solid rgba(78, 205, 196, 0.15);
+  text-align: left;
+}
+
+.tabela th { color: var(--verde-agua); font-weight: 400; }
+
+.texto-painel {
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.texto-painel input {
+  font-family: inherit;
+  font-size: 2cqw;
+  padding: 1cqw 1.6cqw;
+  border-radius: 3cqw;
+  border: 0.3cqw solid var(--verde-agua);
+  background-color: rgba(0, 0, 0, 0.3);
+  color: #FFFFFF;
+  width: 30cqw;
+  outline: none;
+}
+
+.cores {
+  display: flex;
+  gap: 1cqw;
+  margin: 1.5cqw 0;
+}
+
+.cores button {
+  width: 4cqw;
+  height: 4cqw;
+  border-radius: 50%;
+  border: 0.4cqw solid transparent;
+}
+
+.cores button.escolhida { border-color: #FFFFFF; }
+
+/* Amigos (em breve) */
+.amigos-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+  padding-top: 4cqw;
+  text-align: center;
+  color: #A9C4C6;
+}
+
+/* ---------- Aviso rápido ---------- */
+.aviso {
+  position: absolute;
+  left: 50%;
+  top: 3cqw;
+  transform: translateX(-50%);
+  background-color: var(--coral-escuro);
+  color: #FFFFFF;
+  font-family: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  font-size: 1.8cqw;
+  line-height: 1.3;
+  padding: 1cqw 2.5cqw;
+  border-radius: 1cqw;
+  z-index: 5;
+}
+
+/* ---------- Botões de toque (celular) ---------- */
 .botoes-celula {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  right: 1.5cqw;
+  bottom: 1.5cqw;
   display: none;
-  gap: 10px;
+  gap: 1.2cqw;
 }
 
 .botoes-celula button {
-  width: 72px;
-  height: 72px;
+  width: 9cqw;
+  height: 9cqw;
+  min-width: 52px;
+  min-height: 52px;
   border-radius: 50%;
   border: 3px solid #2D3047;
   background-color: rgba(255, 255, 255, 0.85);
   color: #2D3047;
   font-weight: bold;
-  font-size: 12px;
-  font-family: 'Trebuchet MS', Arial, sans-serif;
+  font-size: 11px;
   touch-action: manipulation;
 }
 
 @media (pointer: coarse) {
-  .botoes-celula {
-    display: flex;
-  }
+  .botoes-celula { display: flex; }
 }

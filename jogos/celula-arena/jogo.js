@@ -1,8 +1,9 @@
 // =====================================================
-// CÉLULA ARENA
+// CELLS GAME - o jogo em si
 // Coma bolinhas para crescer, divida-se para atacar
 // e fuja das células maiores. Contra bots.
 // Modos: Todos contra todos e Equipes
+// (o menu fica em menu.js; perfil e níveis em progresso.js)
 // =====================================================
 
 const tela = document.getElementById("tela");
@@ -18,8 +19,6 @@ ctx.scale(ESCALA, ESCALA);
 
 // Elementos da página
 const menu = document.getElementById("menu");
-const campoNome = document.getElementById("nome");
-const textoResultado = document.getElementById("resultado");
 
 // ---------- Cores do jogo ----------
 const FUNDO = "#F2F4F8";
@@ -65,8 +64,13 @@ let camera = { x: MUNDO / 2, y: MUNDO / 2, zoom: 1 };
 let mouse = { x: LARGURA / 2, y: ALTURA / 2 };
 let massaMaxima = 0;
 let inicioPartida = 0;
-let somLigado = true;
 let audio = null;
+
+// Partida atual
+let comidosNaPartida = 0;
+let efeitos = efeitosEquipados(); // bônus dos equipamentos (loja.js)
+let poderAtivoAte = 0;            // até quando o poder está ligado
+let poderProntoEm = 0;            // quando o poder pode ser usado de novo
 
 // =====================================================
 // FUNÇÕES DE AJUDA
@@ -108,7 +112,7 @@ function corAleatoria() {
 // SONS
 // =====================================================
 function tocar(frequencia, duracao, tipo, atraso) {
-  if (!somLigado) return;
+  if (!progresso.som) return;
   if (!audio) audio = new AudioContext();
   const inicio = audio.currentTime + (atraso || 0);
   const oscilador = audio.createOscillator();
@@ -237,10 +241,14 @@ function prepararMundo(modoEscolhido, comVoce) {
 
   voce = null;
   if (comVoce) {
-    const nome = campoNome.value.trim() || "Você";
+    const nome = progresso.temPerfil ? progresso.nome : "Visitante";
     const time = modo === "equipes" ? Math.floor(Math.random() * TIMES.length) : null;
-    const cor = modo === "equipes" ? TIMES[time].cor : corAleatoria();
+    const cor = modo === "equipes" ? TIMES[time].cor : progresso.cor;
     voce = criarJogador(nome, cor, time, false);
+    // Bônus dos equipamentos
+    efeitos = efeitosEquipados();
+    voce.celulas[0].massa += efeitos.massaInicial;
+    voce.protegidoAte += efeitos.protecao;
     jogadores.push(voce);
     camera.x = voce.celulas[0].x;
     camera.y = voce.celulas[0].y;
@@ -249,8 +257,11 @@ function prepararMundo(modoEscolhido, comVoce) {
 
 function iniciar(modoEscolhido) {
   prepararMundo(modoEscolhido, true);
-  massaMaxima = MASSA_INICIAL;
+  massaMaxima = massaTotal(voce);
   inicioPartida = performance.now();
+  comidosNaPartida = 0;
+  poderAtivoAte = 0;
+  poderProntoEm = 0;
   estado = "jogando";
   menu.classList.add("escondido");
 }
@@ -279,7 +290,10 @@ function dividir(jogador) {
     });
   });
   jogador.celulas = jogador.celulas.concat(novas);
-  if (novas.length > 0 && jogador === voce) sons.dividir();
+  if (novas.length > 0 && jogador === voce) {
+    sons.dividir();
+    progresso.estatisticas.divisoes++;
+  }
 }
 
 function soltarMassa(jogador) {
@@ -303,6 +317,38 @@ function soltarMassa(jogador) {
 }
 
 // =====================================================
+// PODERES E BÔNUS (só valem para você)
+// =====================================================
+function poderLigado(id) {
+  return progresso.poder === id && performance.now() < poderAtivoAte;
+}
+
+function bonusVelocidade(jogador) {
+  if (jogador !== voce) return 1;
+  let bonus = 1 + efeitos.velocidade;
+  if (poderLigado("turbo")) bonus *= 1.7;
+  return bonus;
+}
+
+function alcanceDoIma(jogador) {
+  if (jogador !== voce) return 0;
+  if (poderLigado("superima")) return 250;
+  return efeitos.ima;
+}
+
+function usarPoder() {
+  if (estado !== "jogando" || !voce || !voce.vivo || !progresso.poder) return;
+  const agora = performance.now();
+  if (agora < poderProntoEm) return;
+  const poder = buscarPoder(progresso.poder);
+  poderAtivoAte = agora + poder.duracao;
+  poderProntoEm = agora + poder.recarga;
+  if (poder.id === "escudo") voce.protegidoAte = Math.max(voce.protegidoAte, poderAtivoAte);
+  tocar(400, 0.1, "square");
+  tocar(800, 0.15, "square", 0.08);
+}
+
+// =====================================================
 // MOVIMENTO
 // =====================================================
 function moverJogador(jogador, f) {
@@ -314,7 +360,7 @@ function moverJogador(jogador, f) {
     const dy = jogador.alvo.y - c.y;
     const d = Math.hypot(dx, dy);
     if (d > 1) {
-      const passo = Math.min(velocidade(c.massa) * f, d);
+      const passo = Math.min(velocidade(c.massa) * f * bonusVelocidade(jogador), d);
       c.x += (dx / d) * passo;
       c.y += (dy / d) * passo;
     }
@@ -384,8 +430,21 @@ function moverMassasSoltas(f) {
 // =====================================================
 function comerComidas(jogador) {
   const agora = performance.now();
+  const ima = alcanceDoIma(jogador);
   jogador.celulas.forEach(function (c) {
     const r = raio(c.massa);
+
+    // Ímã: puxa as bolinhas que estão perto
+    if (ima > 0) {
+      comidas.forEach(function (comida) {
+        if (Math.abs(comida.x - c.x) > r + ima || Math.abs(comida.y - c.y) > r + ima) return;
+        const d = distancia(comida, c);
+        if (d < r + ima && d > 0) {
+          comida.x += ((c.x - comida.x) / d) * 4;
+          comida.y += ((c.y - comida.y) / d) * 4;
+        }
+      });
+    }
 
     comidas.forEach(function (comida) {
       // Primeiro uma checagem rápida (quadrado), depois a distância de verdade
@@ -430,12 +489,18 @@ function comerCelulas() {
       if (b.dono.protegidoAte > performance.now()) return; // recém-nascido está protegido
       if (a.celula.massa === 0 || b.celula.massa === 0) return;
       // Precisa ser 25% maior e cobrir boa parte da outra
-      if (a.celula.massa > b.celula.massa * 1.25) {
+      // Membrana (equipamento) deixa você mais difícil de ser comido
+      const precisa = b.dono === voce ? 1.25 + efeitos.membrana : 1.25;
+      if (a.celula.massa > b.celula.massa * precisa) {
         const d = distancia(a.celula, b.celula);
         if (d < raio(a.celula.massa) - raio(b.celula.massa) * 0.4) {
           a.celula.massa += b.celula.massa;
+          if (a.dono === voce) {
+            a.celula.massa += b.celula.massa * efeitos.enzima; // Enzima: bônus ao comer
+            comidosNaPartida++;
+            sons.comer();
+          }
           b.celula.massa = 0;
-          if (a.dono === voce) sons.comer();
         }
       }
     });
@@ -475,7 +540,10 @@ function verificarVirus(jogador) {
       } else {
         c.massa += 40; // já está todo dividido: só come o vírus
       }
-      if (jogador === voce) sons.estourar();
+      if (jogador === voce) {
+        sons.estourar();
+        progresso.estatisticas.estouros++;
+      }
       virus[i] = criarVirus(); // o vírus some e outro aparece em outro lugar
       return;
     }
@@ -493,16 +561,17 @@ function morrer(jogador) {
   }
   // Foi você
   sons.morte();
-  const segundos = Math.round((performance.now() - inicioPartida) / 1000);
-  terminar("Você foi comido! Maior massa: " + Math.round(massaMaxima) + " · Tempo: " + segundos + "s");
+  terminar({ motivo: "Você foi comido!", venceu: false });
 }
 
-function terminar(mensagem) {
+// Espera um pouquinho e volta para o menu (fimDePartida fica em menu.js)
+function terminar(dados) {
   estado = "fim";
-  setTimeout(function () {
-    textoResultado.textContent = mensagem;
-    menu.classList.remove("escondido");
-  }, 1200);
+  dados.massaMaxima = massaMaxima;
+  dados.segundos = Math.round((performance.now() - inicioPartida) / 1000);
+  dados.comidos = comidosNaPartida;
+  dados.modo = modo;
+  setTimeout(function () { fimDePartida(dados); }, 1200);
 }
 
 function massaDoTime(time) {
@@ -617,7 +686,7 @@ function atualizar(f) {
     for (let t = 0; t < TIMES.length; t++) {
       if (massaDoTime(t) >= META_EQUIPES) {
         const ganhou = voce && voce.time === t;
-        terminar((ganhou ? "Seu time venceu! " : "O time " + TIMES[t].nome + " venceu! ") + "Maior massa: " + Math.round(massaMaxima));
+        terminar({ motivo: ganhou ? "Seu time venceu!" : "O time " + TIMES[t].nome + " venceu!", venceu: ganhou });
         break;
       }
     }
@@ -710,10 +779,15 @@ function desenharCelula(c, dono) {
     ctx.stroke();
   }
 
-  circulo(x, y, r, dono.cor);
-  ctx.strokeStyle = escurecer(dono.cor, 0.8);
-  ctx.lineWidth = Math.max(2, r * 0.08);
-  ctx.stroke();
+  if (dono === voce) {
+    // Você é desenhado com a sua skin (skins.js)
+    desenharSkin(ctx, x, y, r, progresso.skin, dono.cor, { x: voce.alvo.x - c.x, y: voce.alvo.y - c.y });
+  } else {
+    circulo(x, y, r, dono.cor);
+    ctx.strokeStyle = escurecer(dono.cor, 0.8);
+    ctx.lineWidth = Math.max(2, r * 0.08);
+    ctx.stroke();
+  }
 
   // Nome no meio (só se a célula for grande o suficiente)
   if (r > 14) {
@@ -846,6 +920,34 @@ function desenharHud() {
   }
   desenharMinimapa();
   desenharPlacar();
+  desenharPoder();
+}
+
+// Mostra o poder equipado e quanto falta para usar de novo
+function desenharPoder() {
+  if (!voce || !voce.vivo || !progresso.poder) return;
+  const poder = buscarPoder(progresso.poder);
+  const agora = performance.now();
+  let texto, cor;
+  if (agora < poderAtivoAte) {
+    texto = poder.nome.toUpperCase() + " ATIVO";
+    cor = "#1DA89F";
+  } else if (agora < poderProntoEm) {
+    texto = poder.nome.toUpperCase() + " " + Math.ceil((poderProntoEm - agora) / 1000) + "s";
+    cor = "#8A90A6";
+  } else {
+    texto = "E: " + poder.nome.toUpperCase();
+    cor = "#E84A5F";
+  }
+  ctx.font = "bold 14px 'Trebuchet MS', Arial, sans-serif";
+  const largura = ctx.measureText(texto).width + 24;
+  ctx.fillStyle = cor;
+  ctx.beginPath();
+  ctx.roundRect(LARGURA / 2 - largura / 2, ALTURA - 38, largura, 26, 13);
+  ctx.fill();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.textAlign = "center";
+  ctx.fillText(texto, LARGURA / 2, ALTURA - 20);
 }
 
 function desenhar() {
@@ -888,15 +990,11 @@ document.addEventListener("keydown", function (evento) {
     dividir(voce);
   }
   if (tecla === "w") soltarMassa(voce);
-  if (tecla === "m") somLigado = !somLigado;
-});
-
-// Botões do menu
-document.querySelectorAll("[data-modo]").forEach(function (botao) {
-  botao.addEventListener("click", function () {
-    botao.blur();
-    iniciar(botao.dataset.modo);
-  });
+  if (tecla === "e") usarPoder();
+  if (tecla === "m") {
+    progresso.som = !progresso.som;
+    salvarProgresso();
+  }
 });
 
 // Botões de toque (dividir e soltar)
@@ -905,19 +1003,10 @@ document.querySelectorAll("[data-acao]").forEach(function (botao) {
     evento.preventDefault();
     if (estado !== "jogando" || !voce || !voce.vivo) return;
     if (botao.dataset.acao === "dividir") dividir(voce);
+    else if (botao.dataset.acao === "poder") usarPoder();
     else soltarMassa(voce);
   });
 });
-
-// Lembra o nome digitado
-try {
-  campoNome.value = localStorage.getItem("celula-nome") || "";
-  campoNome.addEventListener("input", function () {
-    localStorage.setItem("celula-nome", campoNome.value);
-  });
-} catch (erro) {
-  // se o navegador bloquear, só não lembra o nome
-}
 
 // =====================================================
 // LOOP PRINCIPAL
