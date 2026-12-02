@@ -262,7 +262,8 @@ export function criarJogador(classe) {
 
   j.rastros = lutador
     ? { maoE: criarRastro(0xff9a3a, 12), maoD: criarRastro(0xff4a10, 12), peE: criarRastro(0xffc040, 12), peD: criarRastro(0xff6a1a, 12) }
-    : { arma: criarRastro(0x9fd8ff, 16) };
+    : { arma: criarRastro(0x9fd8ff, 12) };
+  if (j.rastros.arma) j.rastros.arma.forca = 0.45; // a lâmina é grande: rastro mais suave
 
   aplicarEquipamento(j);
   recalcularAtributos(j, true);
