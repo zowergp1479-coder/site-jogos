@@ -34,6 +34,8 @@ const giroLamina = { ombroD: [-1.45, 0, -1.35], cotoveloD: [0, 0, 0], maoD: [1.4
 const estocada = { corpo: [0.3, -0.3, 0], ombroD: [-1.6, 0, 0], cotoveloD: [0, 0, 0], maoD: [1.55, 0, 0], quadrilE: [-0.8, 0, 0], joelhoE: [0.6, 0, 0], quadrilD: [0.6, 0, 0], altura: -0.2 };
 const fendaPose = { ombroD: [-0.7, 0, 0.1], cotoveloD: [0, 0, 0], maoD: [1.2, 0, 0], ombroE: [-0.7, 0, -0.1], cotoveloE: [0, 0, 0], corpo: [0.7, 0, 0], altura: -0.3, quadrilE: [-0.9, 0, 0], joelhoE: [1.0, 0, 0], quadrilD: [0.5, 0, 0] };
 
+const POSE_DASH_ATAQUE = { corpo: [0.6, 0, 0], ombroE: [0.8, 0, 0.3], cotoveloE: [-0.4, 0, 0], ombroD: [-1.6, 0, -0.1], cotoveloD: [0, 0, 0], quadrilE: [-0.5, 0, 0], joelhoE: [1.0, 0, 0], quadrilD: [0.7, 0, 0], joelhoD: [0.4, 0, 0], altura: -0.25 };
+
 const ATAQUES = {
   lutador: [
     {
@@ -60,7 +62,7 @@ const ATAQUES = {
       golpes: [{ t: 0.32, raio: 2.7, angulo: 120, dano: 1.2, kb: 1.5, lanc: 13, som: 'socoForte', fogo: true, pesado: true }]
     },
     {
-      nome: 'CHUTE METEORO', mostrarNome: true, dur: 0.8, janela: 0.95, rastro: ['peD', 'peE'], meteoro: true,
+      nome: 'CHUTE METEORO', mostrarNome: true, dur: 0.8, janela: 0.95, rastro: ['peD', 'peE'], meteoro: { queda: 0.3, toque: 0.6, vel: 6, subida: 10 },
       quadros: [
         [0, L({ altura: -0.25, joelhoE: [0.9, 0, 0], joelhoD: [0.9, 0, 0] })],
         [0.25, L({ inclina: -1.2, quadrilE: [-1.6, 0, 0], joelhoE: [2.2, 0, 0], quadrilD: [-1.6, 0, 0], joelhoD: [2.2, 0, 0], ombroE: [-1, 0, 0.4], ombroD: [-1, 0, -0.4] })],
@@ -120,6 +122,148 @@ const RAJADA = [
 ];
 const RAJADA_FIM = L({ corpo: [0.3, 0, 0], ombroE: [-1.6, 0, 0.1], cotoveloE: [0, 0, 0], ombroD: [-1.6, 0, -0.1], cotoveloD: [0, 0, 0], quadrilE: [-0.7, 0, 0], joelhoE: [0.8, 0, 0], quadrilD: [0.6, 0, 0], altura: -0.15 });
 const TEMPESTADE = G({ ombroD: [-1.5, 0, -1.4], cotoveloD: [0, 0, 0], maoD: [1.5, 0, 0], ombroE: [-1.5, 0, 1.4], cotoveloE: [0, 0, 0], corpo: [0.1, 0, 0], altura: -0.15 });
+
+// Todos os golpes da tabela acima são do combo leve (□ / J)
+for (const c in ATAQUES) ATAQUES[c].forEach((a) => { a.tipo = 'leve'; });
+
+// Cria golpes em sequência rápida (rajadas)
+function rajada(inicio, fim, qtd, dados) {
+  const lista = [];
+  for (let i = 0; i < qtd; i++) lista.push(Object.assign({ t: inicio + (fim - inicio) * i / (qtd - 1) }, dados));
+  return lista;
+}
+// Alterna duas poses várias vezes (socos ou estocadas seguidas)
+function alternar(inicio, fim, vezes, poseA, poseB, final) {
+  const q = [];
+  for (let i = 0; i <= vezes; i++) q.push([inicio + (fim - inicio) * i / vezes, i % 2 ? poseB : poseA]);
+  q.push([1, final]);
+  return q;
+}
+
+// =====================================================
+// FINALIZADORES PESADOS (○ / K / botão direito)
+// índice = quantos golpes leves vieram antes
+// 0: ○ sozinho | 1: □○ | 2: □□○ | 3: □□□○ | 4: □□□□○
+// =====================================================
+const socoPuxado = { corpo: [0, -0.8, 0], ombroD: [0.7, 0, -0.3], cotoveloD: [-2.0, 0, 0], ombroE: [-1.0, 0, 0.3], cotoveloE: [-1.8, 0, 0], altura: -0.15 };
+const socoFinal = { corpo: [0.25, 0.7, 0], ombroD: [-1.6, 0, 0], cotoveloD: [0, 0, 0], ombroE: [0.3, 0, 0.4], quadrilE: [-0.8, 0, 0], joelhoE: [0.8, 0, 0], quadrilD: [0.7, 0, 0], altura: -0.2 };
+const jabE = { corpo: [0.1, -0.55, 0], ombroE: [-1.6, 0, 0.05], cotoveloE: [-0.05, 0, 0] };
+const jabD = { corpo: [0.15, 0.6, 0], ombroD: [-1.6, 0, -0.05], cotoveloD: [-0.05, 0, 0] };
+const tufao = { quadrilD: [-1.3, 0, -1.4], joelhoD: [0, 0, 0], quadrilE: [-0.2, 0, 0], joelhoE: [0.5, 0, 0], ombroE: [-0.3, 0, 1.3], ombroD: [-0.3, 0, -1.3], cotoveloE: [-0.2, 0, 0], cotoveloD: [-0.2, 0, 0], corpo: [-0.2, 0, -0.3] };
+const punhosAlto = { ombroE: [-2.9, 0, 0.1], cotoveloE: [-0.4, 0, 0], ombroD: [-2.9, 0, -0.1], cotoveloD: [-0.4, 0, 0], corpo: [-0.3, 0, 0], quadrilE: [-0.5, 0, 0], joelhoE: [0.9, 0, 0], quadrilD: [-0.5, 0, 0], joelhoD: [0.9, 0, 0] };
+const punhosChao = { ombroE: [-1.0, 0, -0.1], cotoveloE: [0, 0, 0], ombroD: [-1.0, 0, 0.1], cotoveloD: [0, 0, 0], corpo: [0.9, 0, 0], altura: -0.45, quadrilE: [-1.1, 0, 0], joelhoE: [1.6, 0, 0], quadrilD: [0.6, 0, 0], joelhoD: [0.9, 0, 0] };
+const acimaDaCabeca = { ombroD: [-3.0, 0, -0.15], cotoveloD: [-0.4, 0, 0], maoD: [0, 0, 0], ombroE: [-3.0, 0, 0.15], cotoveloE: [-0.4, 0, 0], corpo: [-0.3, 0, 0] };
+const laminaBaixa = { ombroD: [-0.3, 0, -0.3], cotoveloD: [-0.2, 0, 0], maoD: [1.3, 0, 0], corpo: [0.4, 0.5, 0], altura: -0.35, quadrilE: [-0.8, 0, 0], joelhoE: [1.0, 0, 0] };
+const laminaAlta = { ombroD: [-3.0, 0, -0.1], cotoveloD: [0, 0, 0], maoD: [0.3, 0, 0], corpo: [-0.35, -0.3, 0], altura: 0.05 };
+const recolhe = { corpo: [0, 0.6, 0], ombroD: [-1.2, 0, 0.3], cotoveloD: [-1.6, 0, 0], maoD: [1.0, 0, 0] };
+const cravar = { ombroD: [-2.6, 0, 0], cotoveloD: [-0.6, 0, 0], maoD: [-1.2, 0, 0], ombroE: [-2.6, 0, 0], cotoveloE: [-0.6, 0, 0], corpo: [-0.2, 0, 0], quadrilE: [-0.6, 0, 0], joelhoE: [1.2, 0, 0], quadrilD: [-0.6, 0, 0], joelhoD: [1.2, 0, 0] };
+const cravado = { ombroD: [-0.6, 0, 0.1], cotoveloD: [-0.3, 0, 0], maoD: [2.3, 0, 0], ombroE: [-0.6, 0, -0.1], cotoveloE: [-0.3, 0, 0], corpo: [0.8, 0, 0], altura: -0.5, quadrilE: [-1.0, 0, 0], joelhoE: [1.5, 0, 0], quadrilD: [0.5, 0, 0], joelhoD: [1.0, 0, 0] };
+
+const PESADOS = {
+  lutador: [
+    {
+      nome: 'PUNHO CARREGADO', dur: 0.7, janela: 0.85, rastro: ['maoD'], avanco: [0.45, 0.6, 9],
+      quadros: [[0, L({})], [0.4, L(socoPuxado)], [0.55, L(socoFinal)], [0.85, L(socoFinal)], [1, L({})]],
+      golpes: [{ t: 0.55, tipo: 'linha', comprimento: 4, largura: 2.2, dano: 2.2, kb: 12, som: 'socoForte', fogo: true, pesado: true }]
+    },
+    {
+      nome: 'PRESA ASCENDENTE', dur: 0.5, janela: 0.7, rastro: ['maoD'], pulo: [0.3, 9],
+      quadros: [[0, L({ corpo: [0.3, 0, 0], ombroD: [-0.3, 0, -0.2], cotoveloD: [-2.2, 0, 0], altura: -0.3 })], [0.32, L({ ombroD: [-2.9, 0, -0.1], cotoveloD: [-0.3, 0, 0], corpo: [-0.3, 0.4, 0], altura: 0.05 })], [0.8, L({ ombroD: [-2.9, 0, -0.1], cotoveloD: [-0.3, 0, 0], corpo: [-0.3, 0.4, 0] })], [1, L({})]],
+      golpes: [{ t: 0.32, raio: 2.8, angulo: 120, dano: 1.4, kb: 1, lanc: 14, som: 'socoForte', fogo: true, pesado: true }]
+    },
+    {
+      nome: 'TUFÃO DE CHUTES', dur: 0.8, janela: 0.85, rastro: ['peD', 'peE'], giro: [0.1, 0.85, Math.PI * 4],
+      quadros: [[0, L({})], [0.12, L(tufao)], [0.85, L(tufao)], [1, L({})]],
+      golpes: rajada(0.2, 0.8, 5, { raio: 3.4, angulo: 360, dano: 0.75, kb: 5, lanc: 3, som: 'soco' })
+    },
+    {
+      nome: 'CEM PUNHOS', dur: 1.0, janela: 0.92, rastro: ['maoE', 'maoD'], avanco: [0.05, 0.75, 2.5],
+      quadros: alternar(0.05, 0.8, 12, L(jabE), L(jabD), L(socoFinal)),
+      golpes: rajada(0.08, 0.76, 10, { raio: 3, angulo: 100, dano: 0.4, kb: 0.6, som: 'soco', semHitstop: true })
+        .concat([{ t: 0.86, raio: 3.4, angulo: 110, dano: 1.8, kb: 13, som: 'socoForte', fogo: true, pesado: true }])
+    },
+    {
+      nome: 'PUNHO SÍSMICO', dur: 0.85, janela: 0.95, rastro: ['maoE', 'maoD'], meteoro: { queda: 0.32, toque: 0.6, vel: 4, subida: 11 },
+      quadros: [[0, L({ altura: -0.3 })], [0.3, L(punhosAlto)], [0.62, L(punhosChao)], [0.85, L(punhosChao)], [1, L({})]],
+      golpes: [{ t: 0.62, raio: 5.8, angulo: 360, dano: 3.0, kb: 13, lanc: 10, som: 'explosao', pesado: true, explosao: 0xff5a10 }]
+    }
+  ],
+  guerreiro: [
+    {
+      nome: 'CORTE PESADO', dur: 0.75, janela: 0.85, rastro: ['arma'], avanco: [0.45, 0.6, 5],
+      quadros: [[0, G({})], [0.42, G(acimaDaCabeca)], [0.56, G(fendaPose)], [0.85, G(fendaPose)], [1, G({})]],
+      golpes: [{ t: 0.56, raio: 4.2, angulo: 120, dano: 2.4, kb: 10, som: 'corteForte', pesado: true }]
+    },
+    {
+      nome: 'LÂMINA ASCENDENTE', dur: 0.55, janela: 0.72, rastro: ['arma'], pulo: [0.32, 9],
+      quadros: [[0, G({})], [0.2, G(laminaBaixa)], [0.36, G(laminaAlta)], [0.8, G(laminaAlta)], [1, G({})]],
+      golpes: [{ t: 0.34, raio: 3.8, angulo: 130, dano: 1.5, kb: 1, lanc: 14, som: 'corteForte', pesado: true }]
+    },
+    {
+      nome: 'REDEMOINHO DE AÇO', dur: 0.9, janela: 0.9, rastro: ['arma'], giro: [0.1, 0.85, Math.PI * 4],
+      quadros: [[0, G({})], [0.1, G(giroLamina)], [0.85, G(giroLamina)], [1, G({})]],
+      golpes: rajada(0.2, 0.82, 5, { raio: 4.2, angulo: 360, dano: 0.8, kb: 5, lanc: 3, som: 'corte' })
+    },
+    {
+      nome: 'ESTOCADAS DEMONÍACAS', dur: 0.95, janela: 0.92, rastro: ['arma'], avanco: [0.05, 0.75, 5],
+      quadros: alternar(0.05, 0.75, 8, G(recolhe), G(estocada), G(estocada)),
+      golpes: rajada(0.12, 0.72, 5, { tipo: 'linha', comprimento: 3.8, largura: 2, dano: 0.7, kb: 2, som: 'corte', semHitstop: true })
+        .concat([{ t: 0.82, tipo: 'linha', comprimento: 4.5, largura: 2.4, dano: 2.0, kb: 14, som: 'corteForte', pesado: true }])
+    },
+    {
+      nome: 'IMPACTO VULCÂNICO', dur: 0.9, janela: 0.95, rastro: ['arma'], meteoro: { queda: 0.32, toque: 0.6, vel: 4, subida: 11 },
+      quadros: [[0, G({ altura: -0.3 })], [0.3, G(cravar)], [0.62, G(cravado)], [0.88, G(cravado)], [1, G({})]],
+      golpes: [{ t: 0.62, raio: 6.2, angulo: 360, dano: 3.2, kb: 13, lanc: 11, som: 'explosao', pesado: true, explosao: 0xff4a00, fendas: 4 }]
+    }
+  ]
+};
+for (const c in PESADOS) PESADOS[c].forEach((a) => { a.tipo = 'pesado'; a.mostrarNome = true; });
+
+// =====================================================
+// HABILIDADES (RB/U e RT/I) com tempo de recarga
+// =====================================================
+const HABILIDADES = {
+  lutador: [
+    {
+      nome: 'PASSO DO DRAGÃO', recarga: 6, dur: 0.6, janela: 0.9, rastro: ['peE', 'peD', 'maoE', 'maoD'], avanco: [0.05, 0.5, 26], invencivel: true, trilhaFogo: true,
+      quadros: [[0, L({})], [0.08, L(POSE_DASH_ATAQUE)], [0.55, L(POSE_DASH_ATAQUE)], [1, L({})]],
+      golpes: rajada(0.12, 0.5, 5, { raio: 2.6, angulo: 360, dano: 0.9, kb: 6, lanc: 5, som: 'socoForte', fogo: true })
+    },
+    {
+      nome: 'PALMA INFERNAL', recarga: 10, dur: 0.75, janela: 0.95, rastro: ['maoE', 'maoD'],
+      quadros: [[0, L({})], [0.35, L(socoPuxado)], [0.5, L({ corpo: [0.3, 0, 0], ombroE: [-1.55, 0, -0.2], cotoveloE: [0, 0, 0], ombroD: [-1.55, 0, 0.2], cotoveloD: [0, 0, 0], quadrilE: [-0.8, 0, 0], joelhoE: [0.8, 0, 0], quadrilD: [0.7, 0, 0], altura: -0.2 })], [0.85, L({ corpo: [0.3, 0, 0], ombroE: [-1.55, 0, -0.2], cotoveloE: [0, 0, 0], ombroD: [-1.55, 0, 0.2], cotoveloD: [0, 0, 0], altura: -0.2 })], [1, L({})]],
+      golpes: [{ t: 0.5, tipo: 'linha', comprimento: 9, largura: 4.5, dano: 3.2, kb: 18, lanc: 4, som: 'explosao', pesado: true, chamaFrente: 0xff5a10 }]
+    }
+  ],
+  guerreiro: [
+    {
+      nome: 'SALTO DO ONI', recarga: 7, dur: 0.9, janela: 0.95, rastro: ['arma'], meteoro: { queda: 0.35, toque: 0.6, vel: 12, subida: 13 }, invencivel: true,
+      quadros: [[0, G({ altura: -0.3 })], [0.3, G(acimaDaCabeca)], [0.62, G(fendaPose)], [0.88, G(fendaPose)], [1, G({})]],
+      golpes: [{ t: 0.62, raio: 5, angulo: 360, dano: 3, kb: 12, lanc: 9, som: 'explosao', pesado: true, explosao: 0xff6a20 }]
+    },
+    {
+      nome: 'LÂMINAS DE RAIO', recarga: 12, dur: 0.8, janela: 0.95, rastro: ['arma'],
+      quadros: [[0, G({})], [0.3, G(laminaAlta)], [0.85, G(laminaAlta)], [1, G({})]],
+      golpes: [{ t: 0.35, raios: 8, alcance: 14, dano: 3.5, som: 'raio' }]
+    }
+  ]
+};
+for (const c in HABILIDADES) HABILIDADES[c].forEach((a) => { a.tipo = 'habilidade'; a.mostrarNome = true; });
+
+export function nomesHabilidades(classe) {
+  return HABILIDADES[classe].map((h) => h.nome);
+}
+
+// Lista para mostrar no menu de pausa
+export function listaDeGolpes(classe) {
+  const seq = ['○', '□ ○', '□ □ ○', '□ □ □ ○', '□ □ □ □ ○'];
+  const lista = [['□ □ □ □ □', 'Combo leve: ' + ATAQUES[classe][3].nome + ' e ' + ATAQUES[classe][4].nome]];
+  PESADOS[classe].forEach((p, i) => lista.push([seq[i], p.nome]));
+  lista.push(['RB / U', HABILIDADES[classe][0].nome]);
+  lista.push(['RT / I', HABILIDADES[classe][1].nome]);
+  lista.push(['△ / L', classe === 'lutador' ? 'RAJADA DO DRAGÃO INFERNAL' : 'TEMPESTADE ABISSAL']);
+  return lista;
+}
 
 // Interpola entre os quadros da animação
 function amostrar(quadros, t) {
@@ -207,33 +351,80 @@ function mirar(j) {
 }
 
 // =====================================================
-// ATAQUE NORMAL (clique esquerdo / J)
+// ATAQUE LEVE (□ / J / clique esquerdo)
 // =====================================================
-export function atacar() {
-  const j = jogo.jogador;
-  if (!j || j.estado === 'morto' || j.estado === 'especial' || j.estado === 'dash') return;
-  if (j.estado === 'ataque') {
-    j.filaAtaque = true; // guarda o clique para o próximo golpe
-    return;
-  }
-  comecarGolpe(j, j.comboEspera > 0 ? j.comboIndice : 0);
+function podeAtacar(j) {
+  return j && j.estado !== 'morto' && j.estado !== 'especial' && j.estado !== 'dash';
 }
 
-function comecarGolpe(j, indice) {
+export function atacar() {
+  const j = jogo.jogador;
+  if (!podeAtacar(j)) return;
+  if (j.estado === 'ataque') {
+    j.filaAtaque = true; // guarda o aperto para o próximo golpe
+    j.filaPesado = false;
+    return;
+  }
+  comecarLeve(j, j.comboEspera > 0 ? j.comboIndice : 0);
+}
+
+// =====================================================
+// ATAQUE PESADO (○ / K / botão direito)
+// O finalizador depende de quantos leves vieram antes
+// =====================================================
+export function atacarPesado() {
+  const j = jogo.jogador;
+  if (!podeAtacar(j)) return;
+  if (j.estado === 'ataque') {
+    if (j.ataque && j.ataque.tipo === 'leve') {
+      j.filaPesado = true;
+      j.filaAtaque = false;
+    }
+    return;
+  }
+  comecarPesado(j, j.comboEspera > 0 ? j.comboIndice : 0);
+}
+
+// =====================================================
+// HABILIDADES (RB/U e RT/I)
+// =====================================================
+export function habilidade(n) {
+  const j = jogo.jogador;
+  if (!podeAtacar(j) || j.recargas[n] > 0) return;
+  const h = HABILIDADES[j.classe][n];
+  j.recargas[n] = h.recarga;
+  j.comboIndice = 0;
+  j.comboEspera = 0;
+  iniciarGolpe(j, h);
+}
+
+function comecarLeve(j, indice) {
   const lista = ATAQUES[j.classe];
   if (indice >= lista.length) indice = 0;
-  const at = lista[indice];
+  j.comboIndice = indice;
+  iniciarGolpe(j, lista[indice]);
+}
+
+function comecarPesado(j, leves) {
+  if (leves >= 5) leves = 0;
+  j.comboIndice = 0;
+  iniciarGolpe(j, PESADOS[j.classe][leves]);
+}
+
+function iniciarGolpe(j, at) {
   j.ataque = at;
   j.ataqueT = 0;
-  j.comboIndice = indice;
   j.estado = 'ataque';
   j.filaAtaque = false;
+  j.filaPesado = false;
   j.impactou = false;
   j.giroExtra = 0;
+  j.defendendo = false;
   mirar(j);
   if (at.mostrarNome) mostrarNomeGolpe(at.nome);
+  if (at.invencivel) j.invencivel = Math.max(j.invencivel, at.dur + 0.15);
   if (at.meteoro && j.noChao) {
-    j.vel.y = 10;
+    j.vel.y = at.meteoro.subida || 10;
     j.noChao = false;
   }
   if (!j.noChao && !at.meteoro) j.vel.y = Math.max(j.vel.y, 2.5); // segura no ar
@@ -242,25 +433,25 @@ function comecarGolpe(j, indice) {
 
 function atualizarAtaque(j, dt) {
   const at = j.ataque;
-  const lista = ATAQUES[j.classe];
   const tAnterior = j.ataqueT;
   j.ataqueT += dt / (at.dur / j.atr.velAtaque);
   const fx = Math.sin(j.angulo);
   const fz = Math.cos(j.angulo);
 
-  // Chute meteoro: sobe, mergulha e só bate quando tocar o chão
-  if (at.meteoro && !j.impactou) {
-    if (j.ataqueT > 0.3) {
+  // Golpes de mergulho: sobe, desce e só bate quando tocar o chão
+  const m = at.meteoro;
+  if (m && !j.impactou) {
+    if (j.ataqueT > m.queda) {
       j.vel.y = -32;
-      j.vel.x = fx * 6;
-      j.vel.z = fz * 6;
+      j.vel.x = fx * m.vel;
+      j.vel.z = fz * m.vel;
     }
-    if (j.ataqueT >= 0.6) {
+    if (j.ataqueT >= m.toque) {
       if (!j.noChao) {
-        j.ataqueT = 0.6;
+        j.ataqueT = m.toque;
       } else {
         j.impactou = true;
-        j.ataqueT = 0.62;
+        j.ataqueT = m.toque + 0.02;
       }
     }
   }
@@ -269,13 +460,16 @@ function atualizarAtaque(j, dt) {
   if (at.avanco && j.ataqueT >= at.avanco[0] && j.ataqueT <= at.avanco[1]) {
     j.vel.x = fx * at.avanco[2];
     j.vel.z = fz * at.avanco[2];
-  } else if (!at.meteoro || j.impactou) {
+    if (at.trilhaFogo) {
+      particulas({ x: j.pos.x, y: j.pos.y + 0.6, z: j.pos.z }, 4, Math.random() < 0.5 ? 0xff5a10 : 0xffc040, 2, { vida: 0.6, grav: -2, espalhar: 0.8 });
+    }
+  } else if (!m || j.impactou) {
     const a = Math.exp(-dt * 12);
     j.vel.x *= a;
     j.vel.z *= a;
   }
 
-  // pulinho do chute ascendente
+  // pulinho (lançadores)
   if (at.pulo && tAnterior < at.pulo[0] && j.ataqueT >= at.pulo[0] && j.noChao) {
     j.vel.y = at.pulo[1];
     j.noChao = false;
@@ -290,23 +484,35 @@ function atualizarAtaque(j, dt) {
   j.poseAtaque = amostrar(at.quadros, Math.min(1, j.ataqueT));
 
   j.rastroAtivo = {};
-  if (j.ataqueT > 0.1 && j.ataqueT < 0.8) for (const r of at.rastro) j.rastroAtivo[r] = true;
+  if (j.ataqueT > 0.08 && j.ataqueT < 0.88) for (const r of at.rastro) j.rastroAtivo[r] = true;
 
   for (const g of at.golpes) {
     if (tAnterior < g.t && j.ataqueT >= g.t) executarGolpe(j, g);
   }
 
-  // emenda o próximo golpe do combo
-  if (j.ataqueT >= at.janela && j.filaAtaque) {
-    comecarGolpe(j, (j.comboIndice + 1) % lista.length);
-    return;
+  // emenda o próximo golpe
+  if (j.ataqueT >= at.janela) {
+    if (j.filaPesado && at.tipo === 'leve') {
+      comecarPesado(j, j.comboIndice + 1);
+      return;
+    }
+    if (j.filaAtaque) {
+      if (at.tipo === 'leve') comecarLeve(j, (j.comboIndice + 1) % ATAQUES[j.classe].length);
+      else comecarLeve(j, 0);
+      return;
+    }
   }
   if (j.ataqueT >= 1) {
     j.estado = 'livre';
     j.giroExtra = 0;
+    if (at.tipo === 'leve') {
+      j.comboEspera = 0.5;
+      j.comboIndice = (j.comboIndice + 1) % ATAQUES[j.classe].length;
+    } else {
+      j.comboEspera = 0;
+      j.comboIndice = 0;
+    }
     j.ataque = null;
-    j.comboEspera = 0.5;
-    j.comboIndice = (j.comboIndice + 1) % lista.length;
   }
 }
 
@@ -316,6 +522,25 @@ function atualizarAtaque(j, dt) {
 function executarGolpe(j, g) {
   const fx = Math.sin(j.angulo);
   const fz = Math.cos(j.angulo);
+
+  // Raios caindo nos inimigos mais perto
+  if (g.raios) {
+    const alvos = jogo.inimigos
+      .filter((i) => !i.morrendo && i.estado !== 'surgindo' && Math.hypot(i.pos.x - j.pos.x, i.pos.z - j.pos.z) < g.alcance)
+      .sort((a, b) => Math.hypot(a.pos.x - j.pos.x, a.pos.z - j.pos.z) - Math.hypot(b.pos.x - j.pos.x, b.pos.z - j.pos.z))
+      .slice(0, g.raios);
+    for (const ini of alvos) {
+      raio(ini.pos);
+      const dano = Math.max(1, Math.round(j.atr.atk * g.dano * (0.9 + Math.random() * 0.2)));
+      danificarInimigo(ini, dano, false, 0, 0, 0, 7);
+      registrarAcerto();
+    }
+    somRaio();
+    jogo.tremor = Math.max(jogo.tremor, 0.4);
+    if (alvos.length) jogo.hitstop = Math.max(jogo.hitstop, 0.06);
+    return alvos.length;
+  }
+
   const cosLimite = Math.cos((g.angulo || 360) / 2 * Math.PI / 180);
   let acertos = 0;
   const base = j.atr.atk * g.dano;
@@ -368,6 +593,17 @@ function executarGolpe(j, g) {
   if (g.fenda) {
     fenda(j.pos, j.angulo, g.comprimento, g.largura);
     flash(j.pos, 0xff5a00, 60);
+  }
+  if (g.explosao) explosao(j.pos, g.raio * 0.8, g.explosao);
+  if (g.fendas) {
+    for (let k = 0; k < g.fendas; k++) fenda(j.pos, j.angulo + k * Math.PI * 2 / g.fendas, 6, 1.6);
+  }
+  if (g.chamaFrente) {
+    for (let d = 1; d < g.comprimento; d += 0.7) {
+      particulas({ x: j.pos.x + fx * d, y: j.pos.y + 1, z: j.pos.z + fz * d }, 6, Math.random() < 0.5 ? g.chamaFrente : 0xffc040, 4 + d * 0.4, { vida: 0.6, grav: -1, espalhar: d * 0.35, vx: fx * 8, vz: fz * 8 });
+    }
+    ondaDeChoque({ x: j.pos.x + fx * 3, y: 0, z: j.pos.z + fz * 3 }, 4, g.chamaFrente, 0.5);
+    flash(j.pos, g.chamaFrente, 60);
   }
   if (g.pesado) jogo.tremor = Math.max(jogo.tremor, 0.35);
 
@@ -525,6 +761,8 @@ function terminarEspecial(j) {
 export function atualizarCombate(dt) {
   const j = jogo.jogador;
   if (j.comboEspera > 0) j.comboEspera -= dt;
+  j.recargas[0] = Math.max(0, j.recargas[0] - dt);
+  j.recargas[1] = Math.max(0, j.recargas[1] - dt);
 
   if (j.estado === 'ataque' && j.ataque) atualizarAtaque(j, dt);
   else if (j.estado === 'especial') atualizarEspecial(j, dt);
