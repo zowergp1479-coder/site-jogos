@@ -815,8 +815,7 @@
 #habilidades {
   position: absolute;
   bottom: 1.8cqw;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 54cqw;
   display: flex;
   gap: 0.8cqw;
 }
