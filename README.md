@@ -14,6 +14,9 @@ css/style.css       estilo de todas as páginas
 js/jogos.js         lista de jogos que aparece na página de jogos
 img/                capas dos jogos
 jogos/modelo/       modelo de página de jogo (copiar para cada jogo novo)
+jogos/cobrinha/     jogo da Cobrinha
+jogos/pulo-pixel/   jogo de plataforma Pulo Pixel
+jogos/moto-turbo/   jogo de moto Moto Turbo
 ```
 
 ## Como adicionar um jogo
@@ -35,4 +38,3 @@ jogos/modelo/       modelo de página de jogo (copiar para cada jogo novo)
 
 - Colocar o e-mail de contato em contato.html e privacidade.html quando existir.
 - Tenha alguns jogos prontos publicados.
-- Remova o "Jogo Modelo" da lista em `js/jogos.js`.
