@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Célula Arena - Mundo Setup</title>
+  <meta name="description" content="Jogue Célula Arena grátis no navegador: coma, cresça e divida-se para dominar a arena.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <!-- Estilo próprio deste jogo (não usa as cores do site) -->
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+  <header class="topo">
+    <a href="../../index.html" class="logo">MUNDO SETUP</a>
+    <nav>
+      <a href="../../index.html">Início</a>
+      <a href="../../jogos.html">Jogos</a>
+      <a href="../../sobre.html">Sobre</a>
+      <a href="../../contato.html">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="titulo-secao">CÉLULA ARENA</h1>
+
+    <!-- O jogo é desenhado neste canvas pelo arquivo jogo.js -->
+    <div class="area-jogo">
+      <div class="tela-jogo">
+        <canvas id="tela" width="800" height="450"></canvas>
+
+        <!-- Menu do jogo (fica por cima do jogo, também em tela cheia) -->
+        <div id="menu" class="menu-celula">
+          <h2>CÉLULA ARENA</h2>
+          <p id="resultado" class="resultado"></p>
+          <input id="nome" type="text" maxlength="12" placeholder="Seu nome">
+          <button data-modo="todos" class="botao-todos">TODOS CONTRA TODOS</button>
+          <button data-modo="equipes" class="botao-equipes">EQUIPES</button>
+          <p class="dica">Mouse: mover · Espaço: dividir · W: soltar massa · M: som</p>
+        </div>
+
+        <!-- Botões para celular -->
+        <div class="botoes-celula">
+          <button data-acao="soltar">SOLTAR</button>
+          <button data-acao="dividir">DIVIDIR</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="barra-jogo">
+      <button id="botao-tela-cheia" class="botao">TELA CHEIA</button>
+    </div>
+
+    <div class="info-jogo">
+      <h2>Como jogar</h2>
+      <p>Você é uma célula. Mova com o mouse (no celular, arraste o dedo) e coma as bolinhas coloridas para crescer.</p>
+      <p>Células maiores comem as menores: fuja de quem é maior que você e persiga quem é menor. Aperte <b>espaço</b> para se dividir e lançar metade da sua massa para frente, ótimo para pegar alguém de surpresa. Depois de 10 segundos os pedaços se juntam de novo. A tecla <b>W</b> solta um pouco de massa.</p>
+      <p>Cuidado com os vírus espinhosos: se você for grande e encostar em um, estoura em vários pedaços. Células pequenas passam por trás deles e ficam protegidas.</p>
+      <p><b>Todos contra todos:</b> fique o maior possível e chegue ao topo do placar. <b>Equipes:</b> células do mesmo time não se comem; ganha o primeiro time a juntar 2500 de massa.</p>
+    </div>
+
+    <!-- Espaço do anúncio: só colocar o código do AdSense aqui depois da aprovação -->
+    <div class="espaco-anuncio">anúncio</div>
+  </main>
+
+  <footer class="rodape">
+    <a href="../../privacidade.html">Política de Privacidade</a>
+    <span>© 2026 Mundo Setup</span>
+  </footer>
+
+  <script src="../../js/tela-cheia.js"></script>
+  <script src="jogo.js"></script>
+</body>
+</html>

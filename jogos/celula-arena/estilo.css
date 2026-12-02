@@ -1,0 +1,113 @@
+/* Estilo próprio da Célula Arena (separado do visual do site) */
+
+/* Caixa que segura o jogo e o menu por cima dele */
+.tela-jogo {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+/* Menu por cima do jogo */
+.menu-celula {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: rgba(242, 244, 248, 0.82);
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  line-height: normal;
+  color: #2D3047;
+}
+
+.menu-celula.escondido {
+  display: none;
+}
+
+.menu-celula h2 {
+  font-size: 44px;
+  margin: 0;
+  color: #2D3047;
+}
+
+.menu-celula .resultado {
+  font-size: 16px;
+  font-weight: bold;
+  color: #E8505B;
+  margin: 0;
+  min-height: 20px;
+}
+
+.menu-celula input {
+  font-size: 20px;
+  padding: 10px 16px;
+  width: 260px;
+  border: 3px solid #2D3047;
+  border-radius: 30px;
+  text-align: center;
+  outline: none;
+  font-family: inherit;
+}
+
+.menu-celula button {
+  width: 300px;
+  padding: 12px 24px;
+  font-size: 17px;
+  font-weight: bold;
+  font-family: inherit;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+}
+
+.botao-todos {
+  background-color: #4ECDC4;
+  box-shadow: 0 4px 0 #2A9D8F;
+}
+
+.botao-equipes {
+  background-color: #FF6B6B;
+  box-shadow: 0 4px 0 #C94F4F;
+}
+
+.menu-celula button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.menu-celula .dica {
+  font-size: 13px;
+  color: #5A5F7A;
+  margin: 0;
+}
+
+/* Botões de dividir e soltar (só em telas de toque) */
+.botoes-celula {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: none;
+  gap: 10px;
+}
+
+.botoes-celula button {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid #2D3047;
+  background-color: rgba(255, 255, 255, 0.85);
+  color: #2D3047;
+  font-weight: bold;
+  font-size: 12px;
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .botoes-celula {
+    display: flex;
+  }
+}
