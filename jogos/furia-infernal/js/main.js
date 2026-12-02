@@ -14,7 +14,7 @@ import { progresso, carregar, salvar, ganharXp, subirNiveis, infoTier } from './
 import { iniciarAudio, somLevelUp, somOrbe, somMorte } from './audio.js';
 
 // Botão de teste "+10 NÍVEIS". Mude para false para esconder.
-const DEBUG = true;
+const DEBUG = false;
 
 // ---------- Tela 3D ----------
 const telaJogo = document.getElementById('tela-jogo');
