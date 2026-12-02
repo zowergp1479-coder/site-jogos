@@ -198,13 +198,13 @@ export function surgirGrupo(qtd) {
 
 function surgir(dt) {
   const L = progresso.nivel;
-  const maximo = Math.min(14 + Math.floor(L * 0.5), 42);
+  const maximo = Math.min(25 + Math.floor(L * 0.5), 60);
   let vivos = 0;
   for (const ini of jogo.inimigos) if (!ini.morrendo) vivos++;
   tempoSurgir -= dt;
   if (tempoSurgir <= 0 && vivos < maximo) {
-    tempoSurgir = Math.max(0.35, 1.3 - L * 0.004);
-    surgirGrupo(Math.min(1 + Math.floor(Math.random() * 3), maximo - vivos));
+    tempoSurgir = Math.max(0.25, 0.9 - L * 0.003);
+    surgirGrupo(Math.min(2 + Math.floor(Math.random() * 4), maximo - vivos));
   }
 }
 
