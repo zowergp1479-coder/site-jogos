@@ -34,6 +34,10 @@ export const jogo = {
 
   tempo: 0,
 
+  // controle (gamepad): analógico esquerdo e gatilho LT
+  controle: { x: 0, y: 0, lt: false },
+  usandoControle: false,
+
   // funções que o main.js preenche (para os arquivos conversarem)
   aoMatar: null,
   aoColetar: null,
