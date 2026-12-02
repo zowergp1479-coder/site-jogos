@@ -17,6 +17,7 @@ jogos/modelo/       modelo de página de jogo (copiar para cada jogo novo)
 jogos/cobrinha/     jogo da Cobrinha
 jogos/pulo-pixel/   jogo de plataforma Pulo Pixel
 jogos/moto-turbo/   jogo de moto Moto Turbo
+jogos/celula-arena/ jogo de células Célula Arena (tem estilo.css próprio)
 ```
 
 ## Como adicionar um jogo
