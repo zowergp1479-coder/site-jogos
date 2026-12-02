@@ -140,7 +140,7 @@ function comecarPartida() {
   ui.atualizarCombo(0, 1);
   jogo.estado = 'jogando';
   ui.mostrar('hud');
-  surgirGrupo(6);
+  surgirGrupo(12);
   pedirMouse();
   salvar();
 }
