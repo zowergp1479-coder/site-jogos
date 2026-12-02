@@ -94,6 +94,17 @@
 .perfil .nivel { color: var(--ouro); font-size: 1.4cqw; }
 .perfil:hover { filter: brightness(1.2); }
 
+/* Quando sobe de nível, o texto do nível dá um "pulo" */
+.perfil .nivel.subiu {
+  animation: pulo-nivel 0.6s;
+}
+
+@keyframes pulo-nivel {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.6); color: #FFFFFF; }
+  100% { transform: scale(1); }
+}
+
 .cells-logo {
   margin: 1.5cqw 0 0;
   font-size: 5cqw;

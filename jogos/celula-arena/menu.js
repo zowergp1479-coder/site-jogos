@@ -28,6 +28,7 @@ const MODOS_MENU = [
 ];
 let modoMenu = 0;
 let voltarPara = null; // painel para onde o botão "voltar" leva (ou null = fecha)
+let animandoXP = false; // enquanto a barra de XP está enchendo, o menu não mexe nela
 
 // ---------- Ícones (SVG) das categorias da loja e dos poderes ----------
 const ICONES = {
@@ -60,7 +61,9 @@ function atualizarMenu() {
   menu.classList.toggle("logado", progresso.temPerfil);
 
   perfilNome.textContent = progresso.nome;
-  perfilNivel.textContent = "nível " + progresso.nivel + (progresso.nivel >= NIVEL_MAXIMO ? " (máx)" : "");
+  if (!animandoXP) {
+    perfilNivel.textContent = "nível " + progresso.nivel + (progresso.nivel >= NIVEL_MAXIMO ? " (máx)" : "");
+  }
   nomeModo.textContent = MODOS_MENU[modoMenu].nome;
   moedasTexto.textContent = progresso.moedas;
   alertaConquistas.textContent = conquistasParaResgatar();
@@ -78,7 +81,9 @@ function atualizarMenu() {
   slotPoder.classList.toggle("equipado", Boolean(progresso.poder));
 
   // Barra de XP
-  if (!progresso.temPerfil) {
+  if (animandoXP) {
+    // a animação cuida da barra
+  } else if (!progresso.temPerfil) {
     xpPreenchido.style.width = "0%";
     xpTexto.textContent = "CRIE UM PERFIL para subir de nível";
   } else if (progresso.nivel >= NIVEL_MAXIMO) {
@@ -114,6 +119,11 @@ function fimDePartida(dados) {
   let texto = dados.motivo + " Massa máxima: " + Math.round(dados.massaMaxima) + ".";
   registrarNoRanking(dados.massaMaxima, dados.modo);
 
+  // Guardados aqui fora porque a animação da barra usa depois
+  let nivelAntes = progresso.nivel;
+  let xpAntes = progresso.xp;
+  let xp = 0;
+
   if (progresso.temPerfil) {
     est.partidas++;
     est.comidosTotal += dados.comidos;
@@ -122,14 +132,15 @@ function fimDePartida(dados) {
     est.maiorTempo = Math.max(est.maiorTempo, dados.segundos);
     if (dados.venceu && dados.modo === "equipes") est.vitoriasEquipe++;
 
-    const xp = Math.round(dados.massaMaxima * 0.8 + dados.segundos * 1.5 + dados.comidos * 40 + (dados.venceu ? 300 : 0));
+    xp = Math.round(dados.massaMaxima * 0.8 + dados.segundos * 1.5 + dados.comidos * 40 + (dados.venceu ? 300 : 0));
     const moedas = Math.round(dados.massaMaxima / 10 + dados.comidos * 5 + (dados.venceu ? 50 : 0));
-    const subiu = ganharXP(xp);
+    nivelAntes = progresso.nivel;
+    xpAntes = progresso.xp;
+    ganharXP(xp); // a barra de XP mostra os níveis que subiu (animarXP)
     progresso.moedas += moedas;
     salvarProgresso();
 
     texto += " +" + xp + " XP · +" + moedas + " moedas.";
-    if (subiu > 0) texto += " Subiu para o nível " + progresso.nivel + "!";
     const prontas = conquistasParaResgatar();
     if (prontas > 0) texto += " " + prontas + " conquista(s) para resgatar!";
   } else {
@@ -137,8 +148,73 @@ function fimDePartida(dados) {
   }
 
   textoResultado.textContent = texto;
+  if (progresso.temPerfil) animandoXP = true;
   menu.classList.remove("escondido");
   atualizarMenu();
+  if (progresso.temPerfil) animarXP(nivelAntes, xpAntes, xp);
+}
+
+// =====================================================
+// ANIMAÇÃO DA BARRA DE XP DEPOIS DA PARTIDA
+// Começa de onde a barra estava e vai somando o XP ganho.
+// Se completar a barra, sobe de nível e recomeça do zero.
+// =====================================================
+function animarXP(nivelInicial, xpInicial, ganho) {
+  let nivel = nivelInicial;
+  let xp = xpInicial;
+  let somado = 0;
+  // Divide o XP em pedacinhos para a animação durar uns 2 segundos
+  const porQuadro = Math.max(1, Math.ceil(ganho / 120));
+
+  xpPreenchido.style.transition = "none";
+  mostrarBarra();
+
+  function mostrarBarra() {
+    const precisa = xpParaProximo(nivel);
+    xpPreenchido.style.width = (xp / precisa) * 100 + "%";
+    xpTexto.textContent = "XP " + xp + " / " + precisa + "   +" + somado + " XP";
+    perfilNivel.textContent = "nível " + nivel;
+  }
+
+  function passo() {
+    if (nivel >= NIVEL_MAXIMO) {
+      terminarAnimacao();
+      return;
+    }
+    const precisa = xpParaProximo(nivel);
+    const quanto = Math.min(porQuadro, ganho - somado, precisa - xp);
+    xp += quanto;
+    somado += quanto;
+
+    // Encheu a barra: sobe de nível
+    if (xp >= precisa) {
+      nivel++;
+      xp = 0;
+      mostrarAviso("Subiu para o nível " + nivel + "!");
+      perfilNivel.classList.remove("subiu");
+      void perfilNivel.offsetWidth; // reinicia a animação do CSS
+      perfilNivel.classList.add("subiu");
+      tocar(660, 0.1, "sine");
+      tocar(990, 0.2, "sine", 0.1);
+    }
+
+    mostrarBarra();
+
+    if (somado < ganho && nivel < NIVEL_MAXIMO) requestAnimationFrame(passo);
+    else terminarAnimacao();
+  }
+
+  function terminarAnimacao() {
+    // Deixa o "+XP" na tela um pouquinho e volta ao normal
+    setTimeout(function () {
+      animandoXP = false;
+      xpPreenchido.style.transition = "";
+      atualizarMenu();
+    }, 1800);
+  }
+
+  // Espera meio segundo antes de começar, para a pessoa ver a barra
+  setTimeout(function () { requestAnimationFrame(passo); }, 500);
 }
 
 // =====================================================
