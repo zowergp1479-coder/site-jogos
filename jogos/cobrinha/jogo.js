@@ -1,175 +1,613 @@
-// ===== Jogo da Cobrinha =====
+// =====================================================
+// COBRINHA - versão completa
+// Modos: Clássico (parede mata) e Sem Paredes (atravessa)
+// Fases com obstáculos, comidas especiais, sons e efeitos
+// =====================================================
+
 const tela = document.getElementById("tela");
 const ctx = tela.getContext("2d");
 
-// Cores do site
-const ROXO_ESCURO = "#3B2A86";
-const ROXO_GRADE = "#4E3A9E";
+// ---------- Cores ----------
+const COR_FUNDO = "#2E1F70";
+const COR_GRADE = "#3B2A86";
+const COR_OBSTACULO = "#4E3A9E";
 const AMARELO = "#FFE14D";
 const ROSA = "#FF6FB5";
+const CIANO = "#5CF2E8";
 const BRANCO = "#FFFFFF";
 
-// O campo é dividido em quadradinhos de 25 pixels
+// ---------- Campo ----------
 const TAMANHO = 25;
 const COLUNAS = tela.width / TAMANHO;  // 32
 const LINHAS = tela.height / TAMANHO;  // 18
 
-let cobra;          // lista de partes da cobra: { x, y }
-let direcao;        // para onde a cobra está indo
-let proximaDirecao; // direção escolhida no teclado
-let comida;         // posição da comida
-let pontos;
-let estado = "inicio"; // "inicio", "jogando" ou "fim"
+// ---------- Regras ----------
+const COMIDAS_POR_NIVEL = 5;   // quantas comidas para passar de nível
+const TEMPO_ESPECIAL = 6000;   // comida especial some depois de 6 segundos
+const TEMPO_LENTO = 5000;      // efeito da comida azul dura 5 segundos
 
-// Recorde salvo no navegador
-let recorde = Number(localStorage.getItem("recorde-cobrinha")) || 0;
+const MODOS = [
+  { id: "classico", nome: "CLASSICO", dica: "BATER NA PAREDE PERDE" },
+  { id: "livre", nome: "SEM PAREDES", dica: "ATRAVESSA AS BORDAS" }
+];
 
+// ---------- Estado do jogo ----------
+let estado = "menu";      // "menu", "jogando", "pausado", "fim"
+let modoEscolhido = 0;    // posição na lista MODOS
+
+let cobra, direcao, filaDirecoes;
+let comida, especial, obstaculos;
+let pontos, nivel, comidasNoNivel;
+let lentoAte = 0;         // momento em que o efeito lento acaba
+let avisoNivelAte = 0;    // momento em que o aviso "NÍVEL X" some
+let particulas = [];
+let tremor = 0;           // força da tremida da tela
+let novoRecorde = false;
+
+let somLigado = true;
+let audio = null;
+
+// =====================================================
+// RECORDES (salvos no navegador, um para cada modo)
+// =====================================================
+function lerRecorde(modo) {
+  return Number(localStorage.getItem("recorde-cobrinha-" + modo)) || 0;
+}
+
+function salvarRecorde(modo, valor) {
+  localStorage.setItem("recorde-cobrinha-" + modo, valor);
+}
+
+// =====================================================
+// SONS (gerados pelo próprio navegador, sem arquivos)
+// =====================================================
+function tocar(frequencia, duracao, tipo, atraso) {
+  if (!somLigado) return;
+  if (!audio) audio = new AudioContext();
+
+  const inicio = audio.currentTime + (atraso || 0);
+  const oscilador = audio.createOscillator();
+  const volume = audio.createGain();
+
+  oscilador.type = tipo || "square";
+  oscilador.frequency.value = frequencia;
+  volume.gain.setValueAtTime(0.06, inicio);
+  volume.gain.exponentialRampToValueAtTime(0.001, inicio + duracao);
+
+  oscilador.connect(volume);
+  volume.connect(audio.destination);
+  oscilador.start(inicio);
+  oscilador.stop(inicio + duracao);
+}
+
+const sons = {
+  comer: function () { tocar(660, 0.08); },
+  ouro: function () { tocar(880, 0.08); tocar(1320, 0.12, "square", 0.08); },
+  lento: function () { tocar(500, 0.1, "triangle"); tocar(350, 0.15, "triangle", 0.1); },
+  nivel: function () { tocar(440, 0.1); tocar(660, 0.1, "square", 0.1); tocar(880, 0.18, "square", 0.2); },
+  menu: function () { tocar(330, 0.05); },
+  morte: function () { tocar(220, 0.15, "sawtooth"); tocar(110, 0.35, "sawtooth", 0.15); }
+};
+
+// =====================================================
+// COMEÇAR UMA PARTIDA
+// =====================================================
 function iniciar() {
   cobra = [
-    { x: 10, y: 9 },
-    { x: 9, y: 9 },
-    { x: 8, y: 9 }
+    { x: 8, y: 9 },
+    { x: 7, y: 9 },
+    { x: 6, y: 9 }
   ];
   direcao = { x: 1, y: 0 };
-  proximaDirecao = direcao;
+  filaDirecoes = [];
+  obstaculos = [];
+  especial = null;
   pontos = 0;
-  novaComida();
+  nivel = 1;
+  comidasNoNivel = 0;
+  lentoAte = 0;
+  particulas = [];
+  novoRecorde = false;
+  comida = { x: 0, y: 0 };
+  comida = posicaoLivre();
+  avisoNivelAte = performance.now() + 1500;
   estado = "jogando";
 }
 
-// Coloca a comida num lugar aleatório que não esteja em cima da cobra
-function novaComida() {
-  do {
-    comida = {
-      x: Math.floor(Math.random() * COLUNAS),
-      y: Math.floor(Math.random() * LINHAS)
-    };
-  } while (cobra.some(function (parte) {
-    return parte.x === comida.x && parte.y === comida.y;
-  }));
+// =====================================================
+// POSIÇÕES
+// =====================================================
+
+// Verifica se uma casa já tem alguma coisa
+function ocupado(x, y) {
+  const naCobra = cobra.some(function (p) { return p.x === x && p.y === y; });
+  const noObstaculo = obstaculos.some(function (o) { return o.x === x && o.y === y; });
+  const naComida = comida && comida.x === x && comida.y === y;
+  const noEspecial = especial && especial.x === x && especial.y === y;
+  return naCobra || noObstaculo || naComida || noEspecial;
 }
 
-function atualizar() {
-  if (estado !== "jogando") return;
+// Sorteia uma casa vazia e longe da cabeça da cobra
+function posicaoLivre() {
+  let x, y, distancia;
+  do {
+    x = Math.floor(Math.random() * COLUNAS);
+    y = Math.floor(Math.random() * LINHAS);
+    distancia = Math.abs(x - cobra[0].x) + Math.abs(y - cobra[0].y);
+  } while (ocupado(x, y) || distancia < 4);
+  return { x: x, y: y };
+}
 
-  direcao = proximaDirecao;
+// Coloca um obstáculo novo: uma linha de 3 blocos
+function criarObstaculo() {
+  const deitado = Math.random() < 0.5;
+  for (let tentativa = 0; tentativa < 50; tentativa++) {
+    const inicio = posicaoLivre();
+    const blocos = [];
+    for (let i = 0; i < 3; i++) {
+      blocos.push({
+        x: inicio.x + (deitado ? i : 0),
+        y: inicio.y + (deitado ? 0 : i)
+      });
+    }
+    // Só aceita se os 3 blocos couberem no campo e estiverem livres
+    const valido = blocos.every(function (b) {
+      return b.x < COLUNAS && b.y < LINHAS && !ocupado(b.x, b.y);
+    });
+    if (valido) {
+      obstaculos = obstaculos.concat(blocos);
+      return;
+    }
+  }
+}
+
+// =====================================================
+// EFEITOS VISUAIS
+// =====================================================
+function explosao(casaX, casaY, cor, quantidade) {
+  const centroX = casaX * TAMANHO + TAMANHO / 2;
+  const centroY = casaY * TAMANHO + TAMANHO / 2;
+  for (let i = 0; i < quantidade; i++) {
+    particulas.push({
+      x: centroX,
+      y: centroY,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      vida: 30 + Math.random() * 20,
+      cor: cor
+    });
+  }
+}
+
+function atualizarParticulas() {
+  particulas.forEach(function (p) {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    p.vida--;
+  });
+  particulas = particulas.filter(function (p) { return p.vida > 0; });
+  if (tremor > 0) tremor *= 0.85;
+  if (tremor < 0.5) tremor = 0;
+}
+
+// =====================================================
+// UM PASSO DA COBRA
+// =====================================================
+function passo() {
+  // Pega a próxima direção da fila (permite apertar duas setas rápido)
+  if (filaDirecoes.length > 0) {
+    direcao = filaDirecoes.shift();
+  }
+
   const cabeca = { x: cobra[0].x + direcao.x, y: cobra[0].y + direcao.y };
 
-  // Bateu na parede?
+  // Modo sem paredes: sai de um lado e aparece do outro
+  if (MODOS[modoEscolhido].id === "livre") {
+    cabeca.x = (cabeca.x + COLUNAS) % COLUNAS;
+    cabeca.y = (cabeca.y + LINHAS) % LINHAS;
+  }
+
   const bateuParede = cabeca.x < 0 || cabeca.x >= COLUNAS || cabeca.y < 0 || cabeca.y >= LINHAS;
+  const bateuObstaculo = obstaculos.some(function (o) { return o.x === cabeca.x && o.y === cabeca.y; });
+  // O último pedaço sai do lugar neste passo, então não conta
+  const bateuCorpo = cobra.slice(0, -1).some(function (p) { return p.x === cabeca.x && p.y === cabeca.y; });
 
-  // Bateu nela mesma?
-  const bateuCorpo = cobra.some(function (parte) {
-    return parte.x === cabeca.x && parte.y === cabeca.y;
-  });
-
-  if (bateuParede || bateuCorpo) {
-    estado = "fim";
-    if (pontos > recorde) {
-      recorde = pontos;
-      localStorage.setItem("recorde-cobrinha", recorde);
-    }
+  if (bateuParede || bateuObstaculo || bateuCorpo) {
+    perder();
     return;
   }
 
-  // Coloca a nova cabeça na frente
   cobra.unshift(cabeca);
+  let cresceu = false;
 
+  // Comida normal
   if (cabeca.x === comida.x && cabeca.y === comida.y) {
-    pontos++;          // comeu: cresce (não tira o rabo)
-    novaComida();
-  } else {
-    cobra.pop();       // não comeu: tira o rabo para andar
+    pontos += 10;
+    cresceu = true;
+    sons.comer();
+    explosao(cabeca.x, cabeca.y, ROSA, 12);
+    comida = posicaoLivre();
+    contarComida();
+
+    // Às vezes aparece uma comida especial
+    if (!especial && Math.random() < 0.3) {
+      especial = posicaoLivre();
+      especial.tipo = Math.random() < 0.65 ? "ouro" : "lento";
+      especial.someEm = performance.now() + TEMPO_ESPECIAL;
+    }
+  }
+
+  // Comida especial
+  if (especial && cabeca.x === especial.x && cabeca.y === especial.y) {
+    if (especial.tipo === "ouro") {
+      pontos += 50;
+      sons.ouro();
+      explosao(cabeca.x, cabeca.y, AMARELO, 25);
+    } else {
+      pontos += 10;
+      lentoAte = performance.now() + TEMPO_LENTO;
+      sons.lento();
+      explosao(cabeca.x, cabeca.y, CIANO, 20);
+    }
+    cresceu = true;
+    especial = null;
+    contarComida();
+  }
+
+  // Se não comeu nada, tira o rabo para a cobra andar
+  if (!cresceu) cobra.pop();
+}
+
+function contarComida() {
+  comidasNoNivel++;
+  if (comidasNoNivel >= COMIDAS_POR_NIVEL) {
+    nivel++;
+    comidasNoNivel = 0;
+    criarObstaculo();
+    if (nivel >= 4) criarObstaculo(); // a partir do nível 4, dois obstáculos por vez
+    avisoNivelAte = performance.now() + 1500;
+    sons.nivel();
   }
 }
 
-function desenharQuadrado(x, y, cor) {
-  ctx.fillStyle = cor;
-  ctx.fillRect(x * TAMANHO + 1, y * TAMANHO + 1, TAMANHO - 2, TAMANHO - 2);
+function perder() {
+  estado = "fim";
+  tremor = 12;
+  sons.morte();
+  cobra.forEach(function (p) { explosao(p.x, p.y, BRANCO, 2); });
+
+  const modo = MODOS[modoEscolhido].id;
+  if (pontos > lerRecorde(modo)) {
+    salvarRecorde(modo, pontos);
+    novoRecorde = true;
+  }
 }
 
-function escreverNoCentro(texto, y, tamanhoFonte, cor) {
-  ctx.fillStyle = cor;
-  ctx.font = tamanhoFonte + "px 'Press Start 2P', monospace";
-  ctx.textAlign = "center";
-  ctx.fillText(texto, tela.width / 2, y);
+// Velocidade: quanto maior o nível, menos tempo entre os passos
+function intervaloAtual() {
+  let intervalo = Math.max(65, 140 - (nivel - 1) * 10);
+  if (performance.now() < lentoAte) intervalo *= 1.7;
+  return intervalo;
 }
 
-function desenhar() {
-  // Fundo
-  ctx.fillStyle = ROXO_ESCURO;
+// =====================================================
+// DESENHO
+// =====================================================
+function texto(conteudo, x, y, tamanho, cor, alinhamento) {
+  ctx.fillStyle = cor;
+  ctx.font = tamanho + "px 'Press Start 2P', monospace";
+  ctx.textAlign = alinhamento || "center";
+  ctx.fillText(conteudo, x, y);
+}
+
+function desenharFundo() {
+  ctx.fillStyle = COR_FUNDO;
   ctx.fillRect(0, 0, tela.width, tela.height);
-
-  // Grade
-  ctx.strokeStyle = ROXO_GRADE;
+  ctx.strokeStyle = COR_GRADE;
+  ctx.lineWidth = 1;
   for (let x = 0; x <= tela.width; x += TAMANHO) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, tela.height);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, tela.height); ctx.stroke();
   }
   for (let y = 0; y <= tela.height; y += TAMANHO) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(tela.width, y);
-    ctx.stroke();
-  }
-
-  if (estado === "inicio") {
-    escreverNoCentro("COBRINHA", 180, 32, AMARELO);
-    escreverNoCentro("APERTE ESPACO PARA JOGAR", 260, 14, BRANCO);
-    escreverNoCentro("RECORDE: " + recorde, 310, 12, ROSA);
-    return;
-  }
-
-  // Comida
-  desenharQuadrado(comida.x, comida.y, ROSA);
-
-  // Cobra (a cabeça é amarela, o corpo é branco)
-  cobra.forEach(function (parte, i) {
-    desenharQuadrado(parte.x, parte.y, i === 0 ? AMARELO : BRANCO);
-  });
-
-  // Placar
-  ctx.fillStyle = AMARELO;
-  ctx.font = "12px 'Press Start 2P', monospace";
-  ctx.textAlign = "left";
-  ctx.fillText("PONTOS: " + pontos, 12, 24);
-  ctx.textAlign = "right";
-  ctx.fillText("RECORDE: " + recorde, tela.width - 12, 24);
-
-  if (estado === "fim") {
-    ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-    ctx.fillRect(0, 0, tela.width, tela.height);
-    escreverNoCentro("FIM DE JOGO", 190, 28, AMARELO);
-    escreverNoCentro("PONTOS: " + pontos, 240, 14, BRANCO);
-    escreverNoCentro("ESPACO PARA JOGAR DE NOVO", 290, 12, ROSA);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(tela.width, y); ctx.stroke();
   }
 }
 
-// Teclado
-document.addEventListener("keydown", function (evento) {
-  const tecla = evento.key;
+function desenharObstaculos() {
+  obstaculos.forEach(function (o) {
+    const x = o.x * TAMANHO;
+    const y = o.y * TAMANHO;
+    ctx.fillStyle = COR_OBSTACULO;
+    ctx.fillRect(x, y, TAMANHO, TAMANHO);
+    ctx.strokeStyle = AMARELO;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 2, y + 2, TAMANHO - 4, TAMANHO - 4);
+  });
+}
 
-  // Impede a página de rolar com as setas e o espaço
-  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(tecla)) {
+function desenharComidas(agora) {
+  // Comida normal "pulsando"
+  const pulso = Math.sin(agora / 150) * 2;
+  ctx.fillStyle = ROSA;
+  ctx.fillRect(
+    comida.x * TAMANHO + 4 - pulso / 2,
+    comida.y * TAMANHO + 4 - pulso / 2,
+    TAMANHO - 8 + pulso,
+    TAMANHO - 8 + pulso
+  );
+
+  if (!especial) return;
+
+  // Comida especial: pisca quando está quase sumindo
+  const restante = especial.someEm - agora;
+  if (restante <= 0) {
+    especial = null;
+    return;
+  }
+  const piscando = restante < 2000 && Math.floor(agora / 120) % 2 === 0;
+  if (piscando) return;
+
+  const x = especial.x * TAMANHO;
+  const y = especial.y * TAMANHO;
+  ctx.fillStyle = especial.tipo === "ouro" ? AMARELO : CIANO;
+  // formato de "diamante" feito com quadradinhos
+  ctx.fillRect(x + 9, y + 2, 7, 21);
+  ctx.fillRect(x + 2, y + 9, 21, 7);
+  ctx.fillRect(x + 6, y + 6, 13, 13);
+}
+
+function desenharCobra() {
+  cobra.forEach(function (parte, i) {
+    const x = parte.x * TAMANHO;
+    const y = parte.y * TAMANHO;
+
+    if (i === 0) {
+      // Cabeça
+      ctx.fillStyle = AMARELO;
+      ctx.fillRect(x + 1, y + 1, TAMANHO - 2, TAMANHO - 2);
+
+      // Olhos virados para onde a cobra está indo
+      ctx.fillStyle = COR_FUNDO;
+      const olho = 5;
+      const meio = TAMANHO / 2;
+      const frente = 6 * direcao.x;
+      const lado = 6 * direcao.y;
+      const frenteY = 6 * direcao.y;
+      const ladoX = 6 * direcao.x;
+      ctx.fillRect(x + meio + frente - lado - olho / 2, y + meio + frenteY + ladoX - olho / 2, olho, olho);
+      ctx.fillRect(x + meio + frente + lado - olho / 2, y + meio + frenteY - ladoX - olho / 2, olho, olho);
+    } else {
+      // Corpo: listrado e afinando no rabo
+      const encolhe = i > cobra.length - 4 ? (i - (cobra.length - 4)) * 2 : 0;
+      ctx.fillStyle = i % 2 === 0 ? BRANCO : "#E4DBFF";
+      ctx.fillRect(x + 2 + encolhe, y + 2 + encolhe, TAMANHO - 4 - encolhe * 2, TAMANHO - 4 - encolhe * 2);
+    }
+  });
+}
+
+function desenharParticulas() {
+  particulas.forEach(function (p) {
+    ctx.fillStyle = p.cor;
+    ctx.fillRect(p.x, p.y, 4, 4);
+  });
+}
+
+function desenharPlacar(agora) {
+  ctx.fillStyle = "rgba(46, 31, 112, 0.85)";
+  ctx.fillRect(0, 0, tela.width, 30);
+  texto("PONTOS " + pontos, 12, 20, 11, AMARELO, "left");
+  texto("NIVEL " + nivel, tela.width / 2, 20, 11, BRANCO);
+  texto("RECORDE " + lerRecorde(MODOS[modoEscolhido].id), tela.width - 12, 20, 11, ROSA, "right");
+
+  if (agora < lentoAte) {
+    texto("LENTO", tela.width / 2 + 120, 20, 11, CIANO);
+  }
+}
+
+function desenharMenu(agora) {
+  texto("COBRINHA", tela.width / 2, 120, 40, AMARELO);
+
+  MODOS.forEach(function (modo, i) {
+    const y = 210 + i * 50;
+    const selecionado = i === modoEscolhido;
+    const cor = selecionado ? AMARELO : BRANCO;
+    texto((selecionado ? "> " : "  ") + modo.nome, tela.width / 2, y, 16, cor);
+    texto("RECORDE " + lerRecorde(modo.id), tela.width / 2, y + 20, 9, ROSA);
+  });
+
+  if (Math.floor(agora / 500) % 2 === 0) {
+    texto("ENTER OU ESPACO PARA JOGAR", tela.width / 2, 350, 12, BRANCO);
+  }
+  texto("SETAS: MOVER   P: PAUSAR   M: SOM " + (somLigado ? "LIGADO" : "DESLIGADO"), tela.width / 2, 400, 9, CIANO);
+  texto("ROSA +10   AMARELO +50   AZUL DEIXA LENTO", tela.width / 2, 425, 9, BRANCO);
+}
+
+function desenharCaixaCentral(titulo, linha1, linha2) {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+  ctx.fillRect(0, 0, tela.width, tela.height);
+  texto(titulo, tela.width / 2, 180, 28, AMARELO);
+  if (linha1) texto(linha1, tela.width / 2, 230, 13, BRANCO);
+  if (linha2) texto(linha2, tela.width / 2, 280, 11, ROSA);
+}
+
+function desenhar(agora) {
+  ctx.save();
+
+  // Tremida da tela quando a cobra bate
+  if (tremor > 0) {
+    ctx.translate((Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor);
+  }
+
+  desenharFundo();
+
+  if (estado === "menu") {
+    desenharMenu(agora);
+    ctx.restore();
+    return;
+  }
+
+  desenharObstaculos();
+  desenharComidas(agora);
+  desenharCobra();
+  desenharParticulas();
+  desenharPlacar(agora);
+
+  if (estado === "jogando" && agora < avisoNivelAte) {
+    texto("NIVEL " + nivel, tela.width / 2, tela.height / 2, 30, AMARELO);
+  }
+
+  if (estado === "pausado") {
+    desenharCaixaCentral("PAUSADO", "P PARA CONTINUAR", "M: SOM " + (somLigado ? "LIGADO" : "DESLIGADO"));
+  }
+
+  if (estado === "fim") {
+    desenharCaixaCentral(
+      novoRecorde ? "NOVO RECORDE!" : "FIM DE JOGO",
+      "PONTOS " + pontos + "   NIVEL " + nivel,
+      "ESPACO: DE NOVO   ESC: MENU"
+    );
+  }
+
+  ctx.restore();
+}
+
+// =====================================================
+// CONTROLES
+// =====================================================
+function mudarDirecao(nova) {
+  if (estado !== "jogando") return;
+  // Compara com a última direção da fila (ou a atual, se a fila estiver vazia)
+  const ultima = filaDirecoes.length > 0 ? filaDirecoes[filaDirecoes.length - 1] : direcao;
+  const mesmaDirecao = nova.x === ultima.x && nova.y === ultima.y;
+  const voltarParaTras = nova.x === -ultima.x && nova.y === -ultima.y;
+  if (!mesmaDirecao && !voltarParaTras && filaDirecoes.length < 2) {
+    filaDirecoes.push(nova);
+  }
+}
+
+const DIRECOES = {
+  cima: { x: 0, y: -1 },
+  baixo: { x: 0, y: 1 },
+  esquerda: { x: -1, y: 0 },
+  direita: { x: 1, y: 0 }
+};
+
+function acaoPrincipal() {
+  if (estado === "menu" || estado === "fim") iniciar();
+}
+
+function pausar() {
+  if (estado === "jogando") estado = "pausado";
+  else if (estado === "pausado") estado = "jogando";
+}
+
+document.addEventListener("keydown", function (evento) {
+  const tecla = evento.key.toLowerCase();
+
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(tecla)) {
     evento.preventDefault();
   }
 
-  if (tecla === " " && estado !== "jogando") {
-    iniciar();
+  // Menu: escolher o modo
+  if (estado === "menu" && (tecla === "arrowup" || tecla === "arrowdown" || tecla === "w" || tecla === "s")) {
+    modoEscolhido = (modoEscolhido + 1) % MODOS.length;
+    sons.menu();
     return;
   }
 
-  // A cobra não pode voltar para trás em cima dela mesma
-  if ((tecla === "ArrowUp" || tecla === "w") && direcao.y !== 1) proximaDirecao = { x: 0, y: -1 };
-  if ((tecla === "ArrowDown" || tecla === "s") && direcao.y !== -1) proximaDirecao = { x: 0, y: 1 };
-  if ((tecla === "ArrowLeft" || tecla === "a") && direcao.x !== 1) proximaDirecao = { x: -1, y: 0 };
-  if ((tecla === "ArrowRight" || tecla === "d") && direcao.x !== -1) proximaDirecao = { x: 1, y: 0 };
+  if (tecla === " " || tecla === "enter") acaoPrincipal();
+  if (tecla === "p") pausar();
+  if (tecla === "m") somLigado = !somLigado;
+  if (tecla === "escape") {
+    if (estado === "fim" || estado === "pausado") estado = "menu";
+  }
+
+  if (tecla === "arrowup" || tecla === "w") mudarDirecao(DIRECOES.cima);
+  if (tecla === "arrowdown" || tecla === "s") mudarDirecao(DIRECOES.baixo);
+  if (tecla === "arrowleft" || tecla === "a") mudarDirecao(DIRECOES.esquerda);
+  if (tecla === "arrowright" || tecla === "d") mudarDirecao(DIRECOES.direita);
 });
 
-// Repete a cada 120 milissegundos
-setInterval(function () {
-  atualizar();
-  desenhar();
-}, 120);
+// ---------- Celular: deslizar o dedo na tela ----------
+let toqueInicio = null;
+
+tela.addEventListener("touchstart", function (evento) {
+  const t = evento.touches[0];
+  toqueInicio = { x: t.clientX, y: t.clientY };
+  evento.preventDefault();
+}, { passive: false });
+
+tela.addEventListener("touchend", function (evento) {
+  if (!toqueInicio) return;
+  const t = evento.changedTouches[0];
+  const dx = t.clientX - toqueInicio.x;
+  const dy = t.clientY - toqueInicio.y;
+  toqueInicio = null;
+
+  // Toque rápido (sem deslizar)
+  if (Math.abs(dx) < 20 && Math.abs(dy) < 20) {
+    if (estado === "menu") {
+      // Descobre em qual modo a pessoa tocou
+      const caixa = tela.getBoundingClientRect();
+      const y = (t.clientY - caixa.top) * (tela.height / caixa.height);
+      if (y > 185 && y < 290) modoEscolhido = y < 240 ? 0 : 1;
+    }
+    acaoPrincipal();
+    return;
+  }
+
+  // Deslizou: vê se foi mais na horizontal ou na vertical
+  if (Math.abs(dx) > Math.abs(dy)) {
+    mudarDirecao(dx > 0 ? DIRECOES.direita : DIRECOES.esquerda);
+  } else {
+    mudarDirecao(dy > 0 ? DIRECOES.baixo : DIRECOES.cima);
+  }
+});
+
+// ---------- Celular: botões embaixo da tela ----------
+document.querySelectorAll("[data-direcao]").forEach(function (botao) {
+  botao.addEventListener("pointerdown", function (evento) {
+    evento.preventDefault();
+    if (estado === "menu" || estado === "fim") {
+      acaoPrincipal();
+      return;
+    }
+    mudarDirecao(DIRECOES[botao.dataset.direcao]);
+  });
+});
+
+const botaoPausa = document.getElementById("botao-pausa");
+if (botaoPausa) {
+  botaoPausa.addEventListener("pointerdown", function (evento) {
+    evento.preventDefault();
+    pausar();
+  });
+}
+
+// =====================================================
+// LOOP PRINCIPAL
+// =====================================================
+let ultimoTempo = performance.now();
+let acumulado = 0;
+
+function loop(agora) {
+  const passou = agora - ultimoTempo;
+  ultimoTempo = agora;
+
+  if (estado === "jogando") {
+    acumulado += passou;
+    // A cobra anda em "passos"; o desenho continua a 60 quadros por segundo
+    if (acumulado >= intervaloAtual()) {
+      acumulado = 0;
+      passo();
+    }
+  }
+
+  atualizarParticulas();
+  desenhar(agora);
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);

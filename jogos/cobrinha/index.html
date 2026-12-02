@@ -30,10 +30,22 @@
       <canvas id="tela" width="800" height="450"></canvas>
     </div>
 
+    <!-- Botões para jogar no celular (só aparecem em telas de toque) -->
+    <div class="controles-toque">
+      <button data-direcao="cima">&#9650;</button>
+      <div>
+        <button data-direcao="esquerda">&#9664;</button>
+        <button id="botao-pausa">II</button>
+        <button data-direcao="direita">&#9654;</button>
+      </div>
+      <button data-direcao="baixo">&#9660;</button>
+    </div>
+
     <div class="info-jogo">
       <h2>Como jogar</h2>
-      <p>Use as setas (ou W, A, S, D) para mudar a direção da cobra.</p>
-      <p>Coma os quadrados rosa para crescer e ganhar pontos. Não bata nas paredes nem no próprio corpo!</p>
+      <p>Escolha o modo no menu: no <b>Clássico</b> bater na parede faz perder; no <b>Sem Paredes</b> a cobra atravessa as bordas.</p>
+      <p>Setas ou W, A, S, D para mover. P para pausar e M para ligar ou desligar o som. No celular, deslize o dedo na tela ou use os botões.</p>
+      <p>Comida rosa vale 10 pontos, a amarela vale 50 e a azul deixa a cobra mais lenta por alguns segundos. A cada 5 comidas você sobe de nível: a cobra fica mais rápida e aparecem obstáculos.</p>
     </div>
 
     <!-- Espaço do anúncio: só colocar o código do AdSense aqui depois da aprovação -->
