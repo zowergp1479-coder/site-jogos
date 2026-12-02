@@ -148,8 +148,6 @@ export function criarInimigo(tipo, pos) {
     const fundo = new THREE.Sprite(matFundo);
     fundo.scale.set(1.02, 0.07, 1);
     const vida = new THREE.Sprite(matVida);
-    vida.center.set(0, 0.5);
-    vida.position.x = -0.51;
     vida.scale.set(1.02, 0.07, 1);
     borda.renderOrder = 10;
     fundo.renderOrder = 11;
@@ -579,7 +577,13 @@ export function atualizarInimigos(dt, gerar = true) {
     if (ini.barra) {
       const mostrar = !ini.morrendo && ini.estado !== 'surgindo' && (dist < 11 || ini.ultimoDano < 3);
       ini.barra.visible = mostrar;
-      if (mostrar) ini.barraVida.scale.x = 1.02 * Math.max(0, ini.hp / ini.hpMax);
+      if (mostrar) {
+        // a barra encolhe para a esquerda: muda o "centro" do sprite
+        // (posição de sprite filho anda no mundo, não na tela)
+        const r = Math.max(0.02, ini.hp / ini.hpMax);
+        ini.barraVida.scale.x = 1.02 * r;
+        ini.barraVida.center.x = 0.5 / r;
+      }
     }
 
     // aura de fogo do chefe
