@@ -576,7 +576,10 @@ export function atualizarInimigos(dt, gerar = true) {
 
     // barra de vida (só perto ou se levou dano)
     if (ini.barra) {
-      const mostrar = !ini.morrendo && ini.estado !== 'surgindo' && (dist < 11 || ini.ultimoDano < 3);
+      // esconde se o inimigo estiver colado na câmera (a barra ficaria enorme)
+      const cam = jogo.camera.position;
+      const pertoCamera = Math.hypot(cam.x - ini.pos.x, cam.z - ini.pos.z) < 4.5;
+      const mostrar = !ini.morrendo && ini.estado !== 'surgindo' && !pertoCamera && (dist < 11 || ini.ultimoDano < 3);
       ini.barra.visible = mostrar;
       if (mostrar) {
         // a barra encolhe para a esquerda: muda o "centro" do sprite
