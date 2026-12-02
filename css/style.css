@@ -385,3 +385,313 @@ canvas {
     justify-content: center;
   }
 }
+
+/* =====================================================
+   PÁGINA INICIAL: ANIMAÇÕES
+   ===================================================== */
+
+/* Topo com céu em degradê, desenhos flutuando e chão neon */
+.inicio-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #24175C 0%, #4B33A8 55%, #7B5CD6 100%);
+}
+
+/* Estrelinhas piscando no céu */
+.inicio-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #FFFFFF, transparent),
+    radial-gradient(2px 2px at 30% 8%, #FFFFFF, transparent),
+    radial-gradient(2px 2px at 55% 25%, #FFE14D, transparent),
+    radial-gradient(2px 2px at 75% 12%, #FFFFFF, transparent),
+    radial-gradient(2px 2px at 90% 30%, #FFFFFF, transparent),
+    radial-gradient(2px 2px at 20% 45%, #FFE14D, transparent),
+    radial-gradient(2px 2px at 85% 50%, #FFFFFF, transparent),
+    radial-gradient(2px 2px at 45% 5%, #FFFFFF, transparent);
+  animation: estrelas-piscam 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes estrelas-piscam {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+.hero-conteudo {
+  position: relative;
+  z-index: 2;
+}
+
+/* Chão quadriculado em perspectiva que "anda" para frente */
+.chao-neon {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -20px;
+  height: 50%;
+  z-index: 1;
+  background-image:
+    linear-gradient(var(--amarelo) 2px, transparent 2px),
+    linear-gradient(90deg, var(--amarelo) 2px, transparent 2px);
+  background-size: 60px 60px;
+  opacity: 0.35;
+  transform: perspective(300px) rotateX(60deg);
+  transform-origin: bottom;
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
+  mask-image: linear-gradient(to top, #000 30%, transparent);
+  animation: chao-anda 1.2s linear infinite;
+}
+
+@keyframes chao-anda {
+  from { background-position: 0 0; }
+  to { background-position: 0 60px; }
+}
+
+/* Desenhos em pixel flutuando */
+.flutuantes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: transform 0.3s ease-out;
+}
+
+.flutua {
+  position: absolute;
+  width: 40px;
+  image-rendering: pixelated;
+  opacity: 0.85;
+  animation: flutuar 6s ease-in-out infinite;
+}
+
+.f1 { top: 14%; left: 8%;  width: 36px; animation-delay: 0s; }
+.f2 { top: 60%; left: 12%; width: 44px; animation-delay: -1s; }
+.f3 { top: 20%; left: 82%; width: 56px; animation-delay: -2s; }
+.f4 { top: 70%; left: 88%; width: 24px; animation-delay: -3s; }
+.f5 { top: 42%; left: 4%;  width: 60px; animation-delay: -4s; }
+.f6 { top: 52%; left: 76%; width: 30px; animation-delay: -1.5s; }
+.f7 { top: 10%; left: 60%; width: 22px; animation-delay: -2.5s; }
+.f8 { top: 8%;  left: 30%; width: 28px; animation-delay: -3.5s; }
+
+@keyframes flutuar {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-25px) rotate(8deg); }
+}
+
+/* "WELCOME TO" aparece como se estivesse sendo digitado */
+.digitando {
+  clip-path: inset(0 100% 0 0);
+  animation: digitar 0.9s steps(10) 0.2s forwards;
+}
+
+@keyframes digitar {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Cada letra do título cai do céu e depois fica "flutuando" */
+.titulo-animado .linha span {
+  display: inline-block;
+  animation:
+    letra-cai 0.6s cubic-bezier(0.2, 1.6, 0.5, 1) both,
+    letra-onda 3s ease-in-out infinite;
+  animation-delay:
+    calc(var(--i) * 0.08s),
+    calc(1.5s + var(--i) * 0.12s);
+}
+
+.titulo-animado .linha span:hover {
+  color: #FFFFFF;
+}
+
+@keyframes letra-cai {
+  from { transform: translateY(-140px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes letra-onda {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* Textos e botões que aparecem depois do título */
+.aparece {
+  opacity: 0;
+  animation: aparecer 0.7s ease-out var(--atraso) forwards;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+.piscando {
+  animation: piscar 1s steps(1) infinite;
+}
+
+@keyframes piscar {
+  50% { opacity: 0; }
+}
+
+/* Botão principal com um "brilho" pulsando */
+.botao-pulsando {
+  animation: pulsar 1.6s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  0%, 100% { box-shadow: 6px 6px 0 var(--roxo-escuro), 0 0 0 0 rgba(255, 225, 77, 0.6); }
+  50% { box-shadow: 6px 6px 0 var(--roxo-escuro), 0 0 0 12px rgba(255, 225, 77, 0); }
+}
+
+/* Letreiro amarelo passando */
+.letreiro {
+  overflow: hidden;
+  white-space: nowrap;
+  background-color: var(--amarelo);
+  color: var(--roxo-escuro);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  padding: 14px 0;
+  border-top: 4px solid var(--roxo-escuro);
+  border-bottom: 4px solid var(--roxo-escuro);
+}
+
+.letreiro-faixa {
+  display: inline-flex;
+  animation: letreiro 25s linear infinite;
+}
+
+@keyframes letreiro {
+  to { transform: translateX(-50%); }
+}
+
+/* Partes que aparecem quando você rola a página (js/inicio.js) */
+.revelar {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition-delay: var(--atraso, 0s);
+}
+
+.revelar.visivel {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cartões de vantagens */
+.vantagem {
+  text-align: center;
+}
+
+.vantagem.visivel:hover {
+  transform: translateY(-6px);
+  transition-delay: 0s;
+}
+
+.icone-vantagem {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 18px;
+  image-rendering: pixelated;
+  animation: flutuar 3s ease-in-out infinite;
+  animation-delay: var(--atraso, 0s);
+}
+
+.vantagem h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--amarelo);
+  margin-bottom: 12px;
+}
+
+.vantagem p {
+  font-size: 15px;
+}
+
+/* Cartões dos jogos com capa */
+.grade-jogos-inicio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.cartao-jogo {
+  display: block;
+  background-color: var(--roxo-escuro);
+  border: 3px solid var(--amarelo);
+  box-shadow: 6px 6px 0 var(--roxo-escuro);
+}
+
+.cartao-jogo.visivel:hover {
+  transform: translateY(-8px) rotate(-1deg);
+  transition-delay: 0s;
+}
+
+.cartao-imagem {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-bottom: 3px solid var(--amarelo);
+}
+
+.cartao-imagem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s;
+}
+
+.cartao-jogar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(46, 31, 112, 0.7);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--amarelo);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cartao-jogo:hover .cartao-imagem img { transform: scale(1.1); }
+.cartao-jogo:hover .cartao-jogar { opacity: 1; }
+
+.cartao-jogo h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  padding: 14px 14px 6px;
+}
+
+.cartao-tipo {
+  display: block;
+  font-size: 13px;
+  color: var(--amarelo);
+  padding: 0 14px 14px;
+}
+
+/* Celular: tudo um pouco menor */
+@media (max-width: 600px) {
+  .inicio-hero { min-height: 460px; }
+  .flutua { transform: scale(0.7); }
+  .letreiro { font-size: 11px; }
+}
+
+/* Quem pediu menos movimento no sistema não vê as animações */
+@media (prefers-reduced-motion: reduce) {
+  .inicio-hero *, .inicio-hero::before, .letreiro-faixa, .revelar, .icone-vantagem {
+    animation: none !important;
+    transition: none !important;
+  }
+  .revelar, .aparece { opacity: 1; transform: none; }
+  .digitando { clip-path: none; }
+}
