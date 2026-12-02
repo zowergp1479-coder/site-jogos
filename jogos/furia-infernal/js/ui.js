@@ -38,6 +38,8 @@ export function iniciarUI() {
     chefeVida: $('chefe-vida'),
     chefeGuarda: $('chefe-guarda'),
     dica: $('dica-camera'),
+    habilidades: [$('hab-1'), $('hab-2')],
+    listaGolpes: $('lista-golpes'),
     infoSalvo: $('info-salvo')
   };
   el.ctxRadar = el.radar.getContext('2d');
@@ -76,6 +78,25 @@ export function marcarClasse(classe) {
 
 export function atualizarInfoMenu() {
   el.infoSalvo.textContent = 'NÍVEL ' + progresso.nivel + '  ·  RECORDE DE COMBO ' + progresso.recordeCombo + '  ·  ABATES ' + progresso.abates;
+}
+
+// ---------- Habilidades (RB/U e RT/I) ----------
+export function configurarHabilidades(nomes) {
+  el.habilidades.forEach((h, i) => { h.querySelector('.hab-nome').textContent = nomes[i]; });
+}
+
+// Lista de golpes no menu de pausa
+export function mostrarGolpes(lista) {
+  el.listaGolpes.textContent = '';
+  for (const [seq, nome] of lista) {
+    const linha = document.createElement('div');
+    const a = document.createElement('b');
+    a.textContent = seq;
+    const b = document.createElement('span');
+    b.textContent = nome;
+    linha.append(a, b);
+    el.listaGolpes.appendChild(linha);
+  }
 }
 
 // ---------- Números flutuantes (3D -> tela) ----------
@@ -202,6 +223,16 @@ export function atualizarHUD() {
   el.retratoLutador.classList.toggle('escondido', j.classe !== 'lutador');
   el.retratoGuerreiro.classList.toggle('escondido', j.classe !== 'guerreiro');
   largura(el.comboTempo, jogo.combo > 0 ? jogo.comboTempo / 3 : 0);
+
+  // recarga das habilidades (o escuro vai sumindo)
+  el.habilidades.forEach((h, i) => {
+    const r = j.recargas[i];
+    const frac = r > 0 ? Math.min(1, r / (h._max || (h._max = r))) : 0;
+    if (r <= 0) h._max = 0;
+    h.style.setProperty('--recarga', frac.toFixed(3));
+    h.classList.toggle('pronta', r <= 0);
+    texto(h.querySelector('.hab-tempo'), r > 0 ? Math.ceil(r) : '');
+  });
 
   const c = jogo.chefeVivo;
   if (c && !c.morrendo) {
