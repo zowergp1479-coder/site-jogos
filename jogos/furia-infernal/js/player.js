@@ -511,7 +511,7 @@ function equiparLutador(j, info, peca, metal, brilho, tecido, s) {
 
   // ---- Capa esvoaçante ----
   if (grupo >= 5) {
-    const capa = peca(b.corpo, new THREE.PlaneGeometry(0.5, 1.1).translate(0, -0.55, 0), tecido, 0, 0.6, -0.16);
+    const capa = peca(b.corpo, new THREE.PlaneGeometry(0.4, 0.85).translate(0, -0.42, 0), tecido, 0, 0.6, -0.16);
     j.capas.push({ mesh: capa, base: 0.15 });
   }
 
