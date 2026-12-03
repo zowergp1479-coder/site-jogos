@@ -6,7 +6,7 @@
 
 .tela-jogo {
   position: relative;
-  width: 800px;
+  width: min(800px, 100%);
   max-width: 100%;
   line-height: 0;
   container-type: inline-size;
