@@ -2,6 +2,12 @@
 // Para adicionar um jogo novo, copie um bloco { ... } e mude os dados.
 const jogos = [
   {
+    nome: "Asfalto Livre (Beta)",
+    categoria: "Corrida 3D",
+    pasta: "asfalto-livre",
+    capa: "img/capa-asfalto-livre.png"
+  },
+  {
     nome: "Pixel Deus",
     categoria: "Simulação",
     pasta: "pixel-deus",
