@@ -253,7 +253,10 @@ main {
 /* ---------- Página de um jogo ---------- */
 .area-jogo {
   display: flex;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
+  position: relative;
   margin: 20px 0;
 }
 
@@ -324,10 +327,99 @@ canvas {
   color: var(--roxo-escuro);
 }
 
-@media (pointer: coarse) {
-  .controles-toque {
-    display: flex;
-  }
+/* A classe "toque" é colocada pelo js/aparelho.js em celulares e tablets */
+.toque .controles-toque {
+  display: flex;
+}
+
+/* Botões divididos: esquerda e direita (moto, plataforma) */
+.controles-toque.dividido {
+  flex-direction: row;
+  justify-content: center;
+  gap: 40px;
+}
+
+/* ---------- Celular ---------- */
+.dica-celular {
+  display: none;
+  margin: 10px auto 0;
+  padding: 8px 12px;
+  max-width: 420px;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.6;
+  color: var(--amarelo);
+  border: 2px dashed var(--amarelo);
+}
+
+.aparelho-celular.tela-em-pe .dica-celular {
+  display: block;
+}
+
+/* Na tela cheia, os botões de toque ficam por cima do jogo */
+.area-jogo:fullscreen .controles-toque,
+.area-jogo.tela-cheia-falsa .controles-toque {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  margin: 0;
+  opacity: 0.75;
+  z-index: 5;
+}
+
+.area-jogo:fullscreen .controles-toque.dividido,
+.area-jogo.tela-cheia-falsa .controles-toque.dividido {
+  left: 12px;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+/* Tela cheia "de mentira" (iPhone não deixa usar a de verdade) */
+.area-jogo.tela-cheia-falsa {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  margin: 0;
+  background-color: #000000;
+}
+
+.area-jogo.tela-cheia-falsa canvas {
+  width: min(100vw, calc(100vh * 800 / 450));
+  height: auto;
+  max-width: none;
+  border: none;
+}
+
+.area-jogo.tela-cheia-falsa .tela-jogo {
+  width: min(100vw, calc(100vh * 16 / 9));
+  max-width: none;
+  border: none;
+}
+
+html.travar-rolagem,
+html.travar-rolagem body {
+  overflow: hidden;
+}
+
+/* Botão X para sair da tela cheia (só em telas de toque) */
+.sair-tela-cheia {
+  display: none;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 20;
+  width: 40px;
+  height: 40px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: #FFFFFF;
+  background-color: rgba(0, 0, 0, 0.5);
+  border: 2px solid #FFFFFF;
+}
+
+.toque .area-jogo:fullscreen .sair-tela-cheia,
+.toque .area-jogo.tela-cheia-falsa .sair-tela-cheia {
+  display: block;
 }
 
 /* Espaço reservado para anúncio (longe dos controles do jogo) */
