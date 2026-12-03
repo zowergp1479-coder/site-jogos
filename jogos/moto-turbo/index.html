@@ -40,14 +40,29 @@
       <canvas id="tela" width="800" height="450"></canvas>
     </div>
 
+    <!-- Botões para jogar no celular (só aparecem em telas de toque) -->
+    <div class="controles-toque">
+      <div>
+        <button data-tecla="ArrowUp">&#8634;</button>
+        <button data-tecla="ArrowDown">&#8635;</button>
+        <button data-tecla=" ">T</button>
+      </div>
+      <div>
+        <button data-tecla="ArrowLeft">&#9664;</button>
+        <button data-tecla="ArrowRight">&#9654;</button>
+      </div>
+    </div>
+
     <div class="barra-jogo">
       <button id="botao-tela-cheia" class="botao">TELA CHEIA</button>
     </div>
 
     <div class="info-jogo">
       <h2>Como jogar</h2>
-      <p>Aperte espaço, a seta para cima ou clique na tela para pular.</p>
-      <p>Desvie dos cones e barris. A moto fica cada vez mais rápida: até onde você consegue chegar?</p>
+      <p>Seta para a direita (ou D) acelera e seta para a esquerda (ou A) freia. Espaço usa o turbo.</p>
+      <p>No ar, as setas giram a moto: dê mortais para ganhar moedas e turbo, mas caia com as rodas no chão! Se a cabeça do piloto bater no chão, você volta para o último checkpoint.</p>
+      <p>São 8 pistas, de cidade a vulcão e até a Lua. Termine rápido para ganhar até 3 estrelas e use as moedas na garagem para comprar motos mais fortes.</p>
+      <p>P ou Esc pausa, R recomeça a pista e M liga e desliga o som. No celular, use os botões embaixo do jogo.</p>
     </div>
 
     <!-- Espaço do anúncio: só colocar o código do AdSense aqui depois da aprovação -->
@@ -60,6 +75,7 @@
   </footer>
 
   <script src="../../js/tela-cheia.js"></script>
+  <script src="fases.js"></script>
   <script src="jogo.js"></script>
 </body>
 </html>
