@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Deus - Mundo Setup</title>
+  <meta name="description" content="Pixel Deus: simulador de deus. Crie o mundo, veja reinos crescerem, guerrearem e se rebelarem, solte chefões e desastres. Grátis no navegador.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/aparelho.js"></script>
+</head>
+<body>
+
+  <header class="topo">
+    <a href="../../index.html" class="logo">MUNDO SETUP</a>
+    <nav>
+      <a href="../../index.html">Início</a>
+      <a href="../../jogos.html">Jogos</a>
+      <a href="../../sobre.html">Sobre</a>
+      <a href="../../contato.html">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="titulo-secao">PIXEL DEUS</h1>
+
+    <!-- O jogo é desenhado neste canvas pelo arquivo jogo.js -->
+    <div class="area-jogo">
+      <canvas id="tela" width="800" height="450"></canvas>
+    </div>
+
+    <div class="barra-jogo">
+      <button id="botao-tela-cheia" class="botao">TELA CHEIA</button>
+    </div>
+
+    <div class="info-jogo">
+      <h2>Como jogar</h2>
+      <p>Você é o deus deste mundo. Coloque povos, molde a terra e veja civilizações crescerem, formarem reinos, guerrearem, se rebelarem e navegarem para outras ilhas.</p>
+      <p><b>VIDA:</b> clique na terra para colocar Humanos, Orcs, Elfos ou Anões (e ovelhas e lobos). <b>TERRA:</b> pinte terra, água, montanha, floresta e areia. <b>CHEFÃO:</b> Dragão e Demônio. <b>DESASTRE:</b> meteoro, raio, fogo, vulcão, terremoto, praga e chuva.</p>
+      <p><b>OLHAR:</b> clique numa vila para ver rei, era, lealdade, guerras e aliados. Com Guerra, Paz ou Aliança, clique em um reino e depois em outro. Rebelião faz uma cidade se separar do reino.</p>
+      <p>As vilas crescem de Aldeia para Vila e Cidade, ganham fazendas, muralha e torres. Os reinos avançam da Era da Pedra para Bronze e Ferro. Cidades longe da capital perdem lealdade e podem se rebelar. Conquistas ficam salvas.</p>
+      <p>Roda do mouse ou botões + e − dão zoom. Arraste com o botão direito, com ✋ ligado ou use as setas para andar pelo mapa. Espaço pausa.</p>
+    </div>
+
+    <!-- Espaço do anúncio: só colocar o código do AdSense aqui depois da aprovação -->
+    <div class="espaco-anuncio">anúncio</div>
+  </main>
+
+  <footer class="rodape">
+    <a href="../../privacidade.html">Política de Privacidade</a>
+    <span>© 2026 Mundo Setup</span>
+  </footer>
+
+  <script src="../../js/tela-cheia.js"></script>
+  <script src="jogo.js"></script>
+</body>
+</html>
