@@ -1,0 +1,617 @@
+/* =====================================================
+   ASFALTO LIVRE - estilo próprio (separado do visual do site)
+   As medidas usam "cqw": 1cqw = 1% da largura do jogo,
+   assim tudo cresce junto em tela cheia.
+   ===================================================== */
+
+.tela-jogo {
+  position: relative;
+  width: min(960px, 100%);
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  line-height: 1.2;
+  container-type: inline-size;
+  border: 3px solid #ff7a1a;
+  background: #0a0e1a;
+  font-family: 'Rajdhani', 'Arial Narrow', sans-serif;
+  color: #f4f6ff;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  --laranja: #ff7a1a;
+  --ciano: #30e0ff;
+  --amarelo: #ffd040;
+  --fundo: rgba(8, 12, 28, 0.82);
+}
+
+.area-jogo:fullscreen .tela-jogo {
+  width: min(100vw, calc(100vh * 16 / 9));
+  max-width: none;
+  border: none;
+}
+
+.tela-jogo canvas {
+  border: none;
+  max-width: none;
+  background: transparent;
+}
+
+#tela {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tela-jogo button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.escondido {
+  display: none !important;
+}
+
+/* ---------------- HUD ---------------- */
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#info-corrida,
+#info-livre {
+  position: absolute;
+  top: 1.2cqw;
+  left: 1.2cqw;
+  padding: 0.6cqw 1.2cqw;
+  background: var(--fundo);
+  border-left: 0.4cqw solid var(--laranja);
+  transform: skewX(-8deg);
+}
+
+.posicao {
+  font-family: 'Russo One', sans-serif;
+  font-size: 4.2cqw;
+  color: var(--amarelo);
+  line-height: 1;
+}
+
+.posicao span {
+  font-size: 1.8cqw;
+  color: #ffffff;
+}
+
+.linha-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5cqw;
+  font-size: 1.5cqw;
+}
+
+.linha-info span {
+  color: #9aa8c8;
+}
+
+.linha-info b {
+  font-family: 'Russo One', sans-serif;
+  font-weight: normal;
+}
+
+.dinheiro {
+  font-family: 'Russo One', sans-serif;
+  font-size: 2.2cqw;
+  color: #7aff7a;
+}
+
+.dinheiro.grande {
+  font-size: 2.6cqw;
+}
+
+.regiao {
+  font-size: 1.4cqw;
+  letter-spacing: 0.2cqw;
+  color: var(--ciano);
+}
+
+#mapa {
+  position: absolute;
+  top: 1.2cqw;
+  right: 1.2cqw;
+  width: 15cqw !important;
+  height: 15cqw !important;
+  border-radius: 50%;
+  border: 0.3cqw solid var(--laranja) !important;
+  background: rgba(8, 12, 28, 0.75);
+}
+
+#seta {
+  position: absolute;
+  top: 6cqw;
+  left: 50%;
+  width: 4cqw;
+  margin-left: -2cqw;
+  text-align: center;
+  font-size: 3.6cqw;
+  color: var(--ciano);
+  text-shadow: 0 0 1cqw var(--ciano), 0.15cqw 0.15cqw 0 #000;
+}
+
+#aviso {
+  position: absolute;
+  top: 12cqw;
+  width: 100%;
+  text-align: center;
+  font-family: 'Russo One', sans-serif;
+  font-size: 2.6cqw;
+  color: var(--amarelo);
+  text-shadow: 0.2cqw 0.2cqw 0 #000;
+}
+
+#drift {
+  position: absolute;
+  top: 17cqw;
+  width: 100%;
+  text-align: center;
+  font-family: 'Russo One', sans-serif;
+  font-size: 2.2cqw;
+  color: #ff6ad8;
+  text-shadow: 0 0 1cqw #ff2ab0, 0.15cqw 0.15cqw 0 #000;
+}
+
+#contagem {
+  position: absolute;
+  top: 30%;
+  width: 100%;
+  text-align: center;
+  font-family: 'Russo One', sans-serif;
+  font-size: 11cqw;
+  color: #ffffff;
+  text-shadow: 0 0 2cqw var(--laranja), 0.4cqw 0.4cqw 0 #000;
+}
+
+#dica {
+  position: absolute;
+  bottom: 13cqw;
+  width: 100%;
+  text-align: center;
+  font-size: 2cqw;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+#dica button {
+  font-family: 'Russo One', sans-serif;
+  font-size: 1.8cqw;
+  padding: 0.6cqw 2cqw;
+  color: #0a0e1a;
+  background: var(--ciano);
+  border: none;
+  transform: skewX(-8deg);
+}
+
+#velocimetro {
+  position: absolute;
+  right: 1.5cqw;
+  bottom: 1.5cqw;
+  width: 20cqw;
+  padding: 0.8cqw 1.2cqw;
+  background: var(--fundo);
+  border-right: 0.4cqw solid var(--laranja);
+  transform: skewX(-8deg);
+  text-align: right;
+}
+
+.kmh b {
+  font-family: 'Russo One', sans-serif;
+  font-weight: normal;
+  font-size: 5cqw;
+  line-height: 1;
+}
+
+.kmh span {
+  font-size: 1.4cqw;
+  margin-left: 0.4cqw;
+  color: #9aa8c8;
+}
+
+.barra-vel,
+.barra-nitro {
+  height: 0.8cqw;
+  margin-top: 0.4cqw;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.barra-vel i,
+.barra-nitro i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--amarelo), var(--laranja));
+}
+
+.barra-nitro i {
+  background: linear-gradient(90deg, #2a6aff, var(--ciano));
+}
+
+.nitro {
+  display: flex;
+  align-items: center;
+  gap: 0.6cqw;
+  font-size: 1.2cqw;
+  color: var(--ciano);
+}
+
+.nitro .barra-nitro {
+  flex: 1;
+  margin-top: 0;
+}
+
+.botao-redondo {
+  position: absolute;
+  top: 1.2cqw;
+  left: 50%;
+  margin-left: -2cqw;
+  width: 4cqw;
+  height: 4cqw;
+  font-size: 1.6cqw;
+  color: #ffffff;
+  background: var(--fundo);
+  border: 0.2cqw solid #ffffff;
+  border-radius: 50%;
+  pointer-events: auto;
+  display: none;
+}
+
+.toque .botao-redondo {
+  display: block;
+}
+
+/* ---------------- CONTROLES DE TOQUE ---------------- */
+#toque {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 40%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 1.5cqw;
+  pointer-events: none;
+}
+
+#toque button {
+  pointer-events: auto;
+  touch-action: none;
+  font-family: 'Russo One', sans-serif;
+  color: #ffffff;
+  background: rgba(10, 14, 30, 0.45);
+  border: 0.25cqw solid rgba(255, 255, 255, 0.6);
+  border-radius: 1cqw;
+}
+
+#toque button.apertado {
+  background: rgba(255, 122, 26, 0.6);
+}
+
+.toque-esq {
+  display: flex;
+  gap: 1.5cqw;
+}
+
+.toque-esq button {
+  width: 11cqw;
+  height: 11cqw;
+  font-size: 4cqw;
+}
+
+.toque-dir {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1cqw;
+  margin-right: 22cqw;
+}
+
+.toque-dir button {
+  width: 11cqw;
+  height: 8cqw;
+  font-size: 1.6cqw;
+}
+
+.toque-dir button.pequeno {
+  height: 5cqw;
+  font-size: 1.2cqw;
+}
+
+.toque-dir .acelerar {
+  background: rgba(40, 160, 70, 0.5) !important;
+}
+
+.toque-dir .nitro-botao {
+  background: rgba(40, 110, 255, 0.5) !important;
+}
+
+/* ---------------- MENUS ---------------- */
+.tela-menu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  background: linear-gradient(160deg, rgba(8, 12, 28, 0.88), rgba(40, 14, 4, 0.82));
+  backdrop-filter: blur(3px);
+  text-align: center;
+  overflow-y: auto;
+}
+
+.logo-jogo {
+  font-family: 'Russo One', sans-serif;
+  font-size: 7cqw;
+  line-height: 0.95;
+  margin: 0;
+  color: #ffffff;
+  font-style: italic;
+  text-shadow: 0.4cqw 0.4cqw 0 var(--laranja);
+}
+
+.logo-jogo span {
+  display: block;
+  color: var(--laranja);
+  text-shadow: 0.4cqw 0.4cqw 0 #000;
+}
+
+.titulo-tela {
+  font-family: 'Russo One', sans-serif;
+  font-size: 3.6cqw;
+  font-style: italic;
+  margin: 0;
+  color: var(--amarelo);
+  text-shadow: 0.25cqw 0.25cqw 0 #000;
+}
+
+.subtitulo {
+  font-size: 1.8cqw;
+  letter-spacing: 0.3cqw;
+  color: var(--ciano);
+  margin: 0;
+}
+
+.botoes-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+  margin-top: 0.8cqw;
+}
+
+.botao-jogo {
+  min-width: 26cqw;
+  padding: 0.8cqw 2.4cqw;
+  font-family: 'Russo One', sans-serif !important;
+  font-size: 2cqw;
+  font-style: italic;
+  color: #0a0e1a;
+  background: var(--laranja);
+  border: none;
+  transform: skewX(-10deg);
+  box-shadow: 0.4cqw 0.4cqw 0 #000;
+}
+
+.botao-jogo:hover {
+  background: var(--amarelo);
+}
+
+.botao-jogo:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.botao-secundario {
+  color: #ffffff;
+  background: #2a3450;
+}
+
+.botao-secundario:hover {
+  background: #3a4870;
+}
+
+.botao-pequeno {
+  min-width: 0;
+  font-size: 1.5cqw;
+  padding: 0.5cqw 1.6cqw;
+}
+
+.controles {
+  max-width: 80cqw;
+  font-size: 1.25cqw;
+  color: #9aa8c8;
+}
+
+#info-save {
+  font-size: 1.6cqw;
+  color: #7aff7a;
+  margin: 0;
+}
+
+.premio {
+  font-family: 'Russo One', sans-serif;
+  font-size: 2cqw;
+  color: #7aff7a;
+  margin: 0;
+}
+
+.medalhas {
+  display: flex;
+  gap: 2cqw;
+  font-size: 1.6cqw;
+}
+
+.medalhas span.ganha {
+  color: var(--amarelo);
+}
+
+/* tabelas de resultado e campeonato */
+.tabela {
+  border-collapse: collapse;
+  font-size: 1.7cqw;
+  min-width: 46cqw;
+}
+
+.tabela td {
+  padding: 0.25cqw 1.2cqw;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tabela td:last-child {
+  text-align: right;
+  font-family: 'Russo One', sans-serif;
+}
+
+.tabela tr.voce td {
+  color: var(--amarelo);
+  font-weight: 700;
+}
+
+/* ---------------- GARAGEM ---------------- */
+.garagem-topo {
+  display: flex;
+  gap: 4cqw;
+  align-items: center;
+}
+
+.garagem-corpo {
+  display: flex;
+  gap: 2cqw;
+  width: 90cqw;
+  max-height: 72%;
+}
+
+#gar-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqw;
+  width: 30cqw;
+  overflow-y: auto;
+}
+
+.carro-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.6cqw 1cqw;
+  font-size: 1.6cqw;
+  color: #ffffff;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.2cqw solid transparent;
+}
+
+.carro-item.escolhido {
+  border-color: var(--laranja);
+}
+
+.carro-item .cor-amostra {
+  display: inline-block;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  margin-right: 0.6cqw;
+  vertical-align: middle;
+}
+
+.carro-item small {
+  font-size: 1.3cqw;
+  color: #9aa8c8;
+}
+
+.carro-item .preco {
+  color: #7aff7a;
+}
+
+#gar-detalhe {
+  flex: 1;
+  padding: 1cqw 1.6cqw;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  overflow-y: auto;
+}
+
+#gar-nome {
+  font-family: 'Russo One', sans-serif;
+  font-size: 2.6cqw;
+  margin: 0;
+  color: var(--amarelo);
+}
+
+#gar-desc {
+  font-size: 1.5cqw;
+  margin: 0.3cqw 0 0.8cqw;
+  color: #c8d0e8;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 11cqw 1fr;
+  align-items: center;
+  font-size: 1.4cqw;
+  margin-bottom: 0.3cqw;
+}
+
+.stat .barra {
+  height: 0.9cqw;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.stat .barra i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ciano), #2a6aff);
+}
+
+.melhoria {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1cqw;
+  font-size: 1.4cqw;
+  margin-top: 0.4cqw;
+}
+
+.melhoria .nivel {
+  letter-spacing: 0.2cqw;
+  color: var(--laranja);
+}
+
+.melhoria button {
+  font-family: 'Russo One', sans-serif;
+  font-size: 1.2cqw;
+  padding: 0.3cqw 1cqw;
+  color: #0a0e1a;
+  background: #7aff7a;
+  border: none;
+}
+
+.melhoria button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#gar-cores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5cqw;
+  margin: 0.8cqw 0;
+}
+
+#gar-cores button {
+  width: 2.6cqw;
+  height: 2.6cqw;
+  border: 0.2cqw solid rgba(255, 255, 255, 0.3);
+}
+
+#gar-cores button.escolhida {
+  border-color: #ffffff;
+  transform: scale(1.15);
+}

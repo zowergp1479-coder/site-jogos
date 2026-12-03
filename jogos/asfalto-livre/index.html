@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asfalto Livre - Jogo de Corrida 3D Mundo Aberto Grátis - Mundo Setup</title>
+  <meta name="description" content="Jogo de corrida 3D em mundo aberto no navegador: cidade, deserto, neve e campo, corridas contra o computador e contra o tempo, garagem com carros e melhorias e campeonato.">
+  <link rel="canonical" href="https://www.mundosetup.com.br/jogos/asfalto-livre/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mundo Setup">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Asfalto Livre - Corrida 3D Mundo Aberto - Mundo Setup">
+  <meta property="og:description" content="Dirija livre por cidade, deserto e neve, vença corridas, compre carros e ganhe a Copa Asfalto Livre.">
+  <meta property="og:url" content="https://www.mundosetup.com.br/jogos/asfalto-livre/">
+  <meta property="og:image" content="https://www.mundosetup.com.br/img/compartilhar.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/style.css">
+  <script src="../../js/aparelho.js"></script>
+  <!-- Estilo próprio deste jogo (não usa as cores do site) -->
+  <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Babylon.js vem de um CDN (não ocupa espaço no site) -->
+  <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.20.0/babylon.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/babylonjs-materials@9.20.0/babylonjs.materials.min.js"></script>
+</head>
+<body>
+
+  <header class="topo">
+    <a href="../../index.html" class="logo">MUNDO SETUP</a>
+    <nav>
+      <a href="../../index.html">Início</a>
+      <a href="../../jogos.html">Jogos</a>
+      <a href="../../sobre.html">Sobre</a>
+      <a href="../../contato.html">Contato</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1 class="titulo-secao">ASFALTO LIVRE</h1>
+
+    <div class="area-jogo">
+      <div class="tela-jogo" id="tela-jogo">
+        <canvas id="tela"></canvas>
+
+        <!-- ================= HUD ================= -->
+        <div id="hud" class="escondido">
+          <div id="info-corrida" class="escondido">
+            <div class="posicao"><b id="hud-posicao">1</b><span id="hud-total">/6</span></div>
+            <div class="linha-info"><span>VOLTA</span><b id="hud-volta">1/2</b></div>
+            <div class="linha-info"><span>TEMPO</span><b id="hud-tempo">0:00.0</b></div>
+            <div class="linha-info"><span>MELHOR</span><b id="hud-melhor">-</b></div>
+          </div>
+          <div id="info-livre">
+            <div class="dinheiro">$ <b id="hud-dinheiro">0</b></div>
+            <div class="regiao" id="hud-regiao">CIDADE</div>
+          </div>
+          <canvas id="mapa" width="180" height="180"></canvas>
+          <div id="seta" class="escondido">▲</div>
+          <div id="aviso"></div>
+          <div id="drift" class="escondido"></div>
+          <div id="contagem" class="escondido"></div>
+          <div id="dica" class="escondido"></div>
+          <div id="velocimetro">
+            <div class="kmh"><b id="hud-kmh">0</b><span>KM/H</span></div>
+            <div class="barra-vel"><i id="hud-barra-vel"></i></div>
+            <div class="nitro"><span>NITRO</span><div class="barra-nitro"><i id="hud-nitro"></i></div></div>
+          </div>
+          <button id="botao-pausa" class="botao-redondo" title="Pausa">II</button>
+        </div>
+
+        <!-- ================= CONTROLES DE TOQUE ================= -->
+        <div id="toque" class="escondido">
+          <div class="toque-esq">
+            <button data-controle="esquerda">◀</button>
+            <button data-controle="direita">▶</button>
+          </div>
+          <div class="toque-dir">
+            <button data-controle="mao" class="pequeno">FREIO DE MÃO</button>
+            <button data-controle="nitro" class="pequeno nitro-botao">NITRO</button>
+            <button data-controle="freio">FREIO</button>
+            <button data-controle="acel" class="acelerar">ACELERAR</button>
+          </div>
+        </div>
+
+        <!-- ================= MENU PRINCIPAL ================= -->
+        <div id="menu-principal" class="tela-menu">
+          <h2 class="logo-jogo">ASFALTO<span>LIVRE</span></h2>
+          <p class="subtitulo">CORRIDA EM MUNDO ABERTO</p>
+          <div class="botoes-menu">
+            <button id="botao-dirigir" class="botao-jogo">DIRIGIR</button>
+            <button id="botao-campeonato" class="botao-jogo">CAMPEONATO</button>
+            <button id="botao-garagem" class="botao-jogo botao-secundario">GARAGEM</button>
+            <button id="botao-qualidade" class="botao-jogo botao-secundario botao-pequeno">GRÁFICOS</button>
+          </div>
+          <p id="info-save"></p>
+          <p class="controles">TECLADO: W/↑ acelerar · S/↓ freio e ré · A/D virar · Espaço freio de mão · Shift nitro · C câmera · R voltar para a pista · E/Enter entrar na corrida · Esc pausa · M som<br>CONTROLE: RT acelerar · LT frear · analógico virar · A nitro · B freio de mão · Y câmera · X entrar · Start pausa</p>
+        </div>
+
+        <!-- ================= GARAGEM ================= -->
+        <div id="menu-garagem" class="tela-menu escondido">
+          <div class="garagem-topo">
+            <h2 class="titulo-tela">GARAGEM</h2>
+            <div class="dinheiro grande">$ <b id="gar-dinheiro">0</b></div>
+          </div>
+          <div class="garagem-corpo">
+            <div id="gar-lista"></div>
+            <div id="gar-detalhe">
+              <h3 id="gar-nome"></h3>
+              <p id="gar-desc"></p>
+              <div id="gar-stats"></div>
+              <div id="gar-melhorias"></div>
+              <div id="gar-cores"></div>
+              <button id="gar-acao" class="botao-jogo"></button>
+            </div>
+          </div>
+          <button id="gar-voltar" class="botao-jogo botao-secundario botao-pequeno">VOLTAR</button>
+        </div>
+
+        <!-- ================= ESCOLHER MODO DA CORRIDA ================= -->
+        <div id="menu-corrida" class="tela-menu escondido">
+          <h2 class="titulo-tela" id="mc-nome"></h2>
+          <p class="subtitulo" id="mc-info"></p>
+          <div class="medalhas" id="mc-medalhas"></div>
+          <div class="botoes-menu">
+            <button id="mc-corrida" class="botao-jogo">CORRIDA (6 CARROS)</button>
+            <button id="mc-tempo" class="botao-jogo">CONTRA O TEMPO</button>
+            <button id="mc-sair" class="botao-jogo botao-secundario">SAIR</button>
+          </div>
+        </div>
+
+        <!-- ================= RESULTADO ================= -->
+        <div id="menu-resultado" class="tela-menu escondido">
+          <h2 class="titulo-tela" id="res-titulo"></h2>
+          <div id="res-tabela"></div>
+          <p id="res-premio" class="premio"></p>
+          <div class="botoes-menu">
+            <button id="res-continuar" class="botao-jogo">CONTINUAR</button>
+            <button id="res-repetir" class="botao-jogo botao-secundario">CORRER DE NOVO</button>
+          </div>
+        </div>
+
+        <!-- ================= CAMPEONATO ================= -->
+        <div id="menu-campeonato" class="tela-menu escondido">
+          <h2 class="titulo-tela" id="camp-titulo">COPA ASFALTO LIVRE</h2>
+          <p class="subtitulo" id="camp-etapa"></p>
+          <div id="camp-tabela"></div>
+          <p id="camp-premio" class="premio"></p>
+          <div class="botoes-menu">
+            <button id="camp-proxima" class="botao-jogo">PRÓXIMA CORRIDA</button>
+            <button id="camp-sair" class="botao-jogo botao-secundario">MENU</button>
+          </div>
+        </div>
+
+        <!-- ================= PAUSA ================= -->
+        <div id="menu-pausa" class="tela-menu escondido">
+          <h2 class="titulo-tela">PAUSA</h2>
+          <div class="botoes-menu">
+            <button id="pausa-continuar" class="botao-jogo">CONTINUAR</button>
+            <button id="pausa-reiniciar" class="botao-jogo botao-secundario">REINICIAR CORRIDA</button>
+            <button id="pausa-sair" class="botao-jogo botao-secundario">SAIR DA CORRIDA</button>
+            <button id="pausa-garagem" class="botao-jogo botao-secundario">GARAGEM</button>
+            <button id="pausa-menu" class="botao-jogo botao-secundario">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="barra-jogo">
+      <button id="botao-tela-cheia" class="botao">TELA CHEIA</button>
+    </div>
+
+    <div class="info-jogo">
+      <h2>Como jogar</h2>
+      <p>Dirija livre por um mundo aberto com <b>cidade</b>, <b>deserto</b>, <b>neve</b> e <b>campo</b>, ligados por uma rodovia em volta de tudo. O dia vira noite enquanto você dirige.</p>
+      <p>Os feixes de luz no mapa são corridas. Pare em um deles e aperte <b>E</b> (ou toque em ENTRAR) para escolher: <b>corrida</b> contra 5 carros do computador ou <b>contra o tempo</b> para ganhar medalhas de ouro, prata e bronze.</p>
+      <p>Vencer corridas e fazer drift dá dinheiro. Na <b>garagem</b> você compra carros novos, melhora motor, pneus e nitro e troca a cor. O jipe Duna X4 quase não perde velocidade na terra, areia e neve.</p>
+      <p>No <b>campeonato</b> você corre 5 etapas seguidas e ganha pontos por posição. Quem somar mais leva a Copa e um prêmio grande.</p>
+      <p><b>Teclado:</b> W ou ↑ acelera, S ou ↓ freia e dá ré, A e D viram, Espaço é o freio de mão (para fazer drift), Shift usa o nitro, C troca a câmera, R coloca o carro de volta na pista, Esc pausa e M liga e desliga o som. Também dá para jogar com controle de Xbox ou PlayStation.</p>
+      <p><b>Gráficos:</b> no menu dá para escolher gráficos altos (sombras e efeitos completos), médios ou baixos. O jogo escolhe sozinho conforme o aparelho; em celular começa nos baixos.</p>
+      <p><b>Celular:</b> deite o celular e use TELA CHEIA. Os botões na tela aceleram, freiam, viram e usam o nitro.</p>
+    </div>
+
+    <!-- Espaço do anúncio: só colocar o código do AdSense aqui depois da aprovação -->
+    <div class="espaco-anuncio">anúncio</div>
+  </main>
+
+  <footer class="rodape">
+    <a href="../../privacidade.html">Política de Privacidade</a>
+    <span>© 2026 Mundo Setup</span>
+  </footer>
+
+  <script src="../../js/tela-cheia.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
