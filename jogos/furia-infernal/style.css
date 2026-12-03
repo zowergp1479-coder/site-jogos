@@ -6,7 +6,7 @@
 
 .tela-jogo {
   position: relative;
-  width: 960px;
+  width: min(960px, 100%);
   max-width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -917,4 +917,24 @@
 
 #menu-pausa .botao-jogo:not(.botao-secundario) {
   font-size: 2.4cqw;
+}
+
+/* ---- aviso para celular e tablet ---- */
+.aviso-celular {
+  display: none;
+  max-width: 44cqw;
+  padding: 0.6cqw 1cqw;
+  font-size: 1.6cqw;
+  line-height: 1.15;
+  color: #ffe0b0;
+  background: rgba(120, 20, 10, 0.85);
+  border: 0.2cqw solid var(--ouro);
+}
+
+.toque .aviso-celular {
+  display: block;
+}
+
+.area-jogo.tela-cheia-falsa .tela-jogo {
+  border: none;
 }
