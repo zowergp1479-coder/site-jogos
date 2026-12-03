@@ -1151,6 +1151,33 @@ document.addEventListener("keyup", function (evento) {
 });
 
 // =====================================================
+// CELULAR: os botões de toque "apertam" as teclas
+// =====================================================
+function apertarTecla(tecla, tipo) {
+  document.dispatchEvent(new KeyboardEvent(tipo, { key: tecla }));
+}
+
+document.querySelectorAll("[data-tecla]").forEach(function (botao) {
+  const tecla = botao.dataset.tecla;
+  function soltar() { apertarTecla(tecla, "keyup"); }
+  botao.addEventListener("pointerdown", function (evento) {
+    evento.preventDefault();
+    apertarTecla(tecla, "keydown");
+  });
+  botao.addEventListener("pointerup", soltar);
+  botao.addEventListener("pointerleave", soltar);
+  botao.addEventListener("pointercancel", soltar);
+});
+
+// Tocar no jogo funciona como apertar ESPAÇO nos menus
+tela.addEventListener("pointerdown", function () {
+  if (estado === "menu" || estado === "fim" || estado === "venceu") {
+    apertarTecla(" ", "keydown");
+    apertarTecla(" ", "keyup");
+  }
+});
+
+// =====================================================
 // LOOP: a lógica roda sempre a 60 passos por segundo,
 // mesmo em telas de 120 ou 144 Hz
 // =====================================================
