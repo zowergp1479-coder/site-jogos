@@ -15,6 +15,8 @@ import {
 } from "./carros3d.js";
 import * as UI from "./interface.js";
 import * as SOM from "./audio.js";
+import { montarTrafego, atualizarTrafego, mostrarTrafego, colidirTrafego } from "./trafego.js";
+import { montarPedestres, atualizarPedestres } from "./pedestres.js";
 
 const B = window.BABYLON;
 const $ = UI.$;
@@ -30,6 +32,8 @@ const engine = new B.Engine(canvas, qualidade !== "baixa", { stencil: true }, fa
 CENA.montarCena(engine, qualidade);
 const cena = CENA.cena;
 const camera = CENA.camera;
+montarTrafego(CENA.QUALIDADES[qualidade].natureza);
+montarPedestres(CENA.QUALIDADES[qualidade].natureza);
 carregar();
 // se o carro salvo não existe mais, volta para o primeiro
 if (!CARROS.some(function (c) { return c.id === dados.carroAtual; })) dados.carroAtual = CARROS[0].id;
@@ -193,6 +197,7 @@ function irParaMundoAberto() {
   UI.esconder("contagem");
   mostrarToque(true);
   mostrarMarcadores(true);
+  mostrarTrafego(true);
   posicionarPortal(portais().proximo, null);
   posicionarPortal(portais().depois, null);
 }
@@ -201,6 +206,7 @@ function atualizarLivre(dt) {
   const ent = lerEntrada(dt);
   jogador.ent = ent;
   atualizarCarro(jogador.fis, ent, dt);
+  colidirTrafego(jogador.fis);
   // perto de alguma corrida?
   corridaPerto = null;
   for (const m of marcadores) {
@@ -275,6 +281,7 @@ function iniciarCorrida(def, tipo) {
   $("hud-total").textContent = "/" + corrida.participantes.length;
   mostrarToque(true);
   mostrarMarcadores(false);
+  mostrarTrafego(false); // o trânsito some durante as corridas
   atualizarCamera(0, true);
   SOM.iniciarSom();
 }
@@ -440,6 +447,7 @@ function abrirMenuPrincipal() {
   limparCorrida();
   campeonatoAtivo = false;
   modo = "menu";
+  mostrarTrafego(true);
   mostrarToque(false);
   UI.esconder("hud");
   SOM.pararMotor();
@@ -608,6 +616,11 @@ atualizarInfoSave();
 
 engine.runRenderLoop(function () {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.1);
+  // trânsito, semáforos e pedestres andam sempre (menos com o jogo pausado)
+  if (modo !== "pausa") {
+    atualizarTrafego(dt, modo === "corrida" ? null : jogador.fis, CENA.ehNoite);
+    atualizarPedestres(dt, modo === "menu" ? null : jogador.fis);
+  }
   if (modo === "livre" || modo === "corrida") {
     acumulado += dt;
     while (acumulado >= PASSO) {

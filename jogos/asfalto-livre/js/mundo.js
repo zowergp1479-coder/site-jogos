@@ -468,6 +468,7 @@ export function gerarObstaculos() {
   gerarBairro(sorte);
   gerarIndustrial(sorte);
   gerarVila(sorte);
+  gerarMaisArvores();
   // torre de rádio no alto do morro do mirante
   circulos.push({ x: MIRANTE.x + 18, z: MIRANTE.z, r: 2, tipo: "torre" });
   gerarBarreirasDoRio();
@@ -638,6 +639,46 @@ function gerarVila(sorte) {
       };
       casas.push(casa);
       caixas.push(casa);
+    }
+  }
+}
+
+// MAIS ÁRVORES onde tem grama: campo, bairro, morro do mirante e praças
+// Usa uma semente própria para não mudar o resto do mundo
+function gerarMaisArvores() {
+  const sorte = criarSorte(4242);
+  const casas = caixas.filter(function (c) { return c.tipo === "sobrado"; });
+  const fazendas = enfeites.filter(function (e) { return e.tipo === "fazenda"; });
+  function lugarLivre(x, z) {
+    if (Math.hypot(x, z) > LIMITE - 10) return false;
+    const reg = regiao(x, z);
+    if (reg !== "campo" && reg !== "bairro" && reg !== "mirante") return false;
+    if (naEstrada(x, z) || distanciaRio(x, z) < 6) return false;
+    if (noCorredor(x, z, 6)) return false;
+    if (Math.hypot(x - MIRANTE.x - 18, z - MIRANTE.z) < 8) return false; // torre de rádio
+    for (const c of casas) if (Math.abs(c.x - x) < 8 && Math.abs(c.z - z) < 8) return false;
+    for (const f of fazendas) if (Math.hypot(f.x - x, f.z - z) < 14) return false;
+    return distanciaEstrada(x, z) > 5;
+  }
+  // bosques: um centro e várias árvores em volta
+  for (let k = 0; k < 900; k++) {
+    const cx = (sorte() * 2 - 1) * LIMITE;
+    const cz = (sorte() * 2 - 1) * LIMITE;
+    const quantas = 2 + Math.floor(sorte() * 6);
+    for (let n = 0; n < quantas; n++) {
+      const x = cx + (sorte() - 0.5) * 26;
+      const z = cz + (sorte() - 0.5) * 26;
+      if (lugarLivre(x, z)) circulos.push({ x: x, z: z, r: 1.2, tipo: "arvore" });
+    }
+  }
+  // praças: uma roda de árvores perto da borda da grama
+  for (const p of enfeites.filter(function (e) { return e.tipo === "praca"; })) {
+    for (let k = 0; k < 10; k++) {
+      const a = k * Math.PI / 5 + 0.3;
+      const x = p.x + Math.cos(a) * 24;
+      const z = p.z + Math.sin(a) * 24;
+      if (naEstrada(x, z) || noCorredor(x, z, 4)) continue;
+      circulos.push({ x: x, z: z, r: 1.2, tipo: "arvore" });
     }
   }
 }
