@@ -2,7 +2,7 @@
 // O Babylon vem do CDN e fica na variável global BABYLON.
 import {
   estradas, caixas, circulos, enfeites, regiao, LIMITE, CIDADE, caminhos, rio, LARGURA_RIO, pontes,
-  distanciaRio, alturaChao, alturaTerreno
+  distanciaRio, alturaChao, alturaTerreno, fatorNeve
 } from "./mundo.js";
 
 const B = window.BABYLON;
@@ -168,6 +168,14 @@ function montarChao(divisoes) {
         else if (r === "deserto") c = [222, 188, 128];
         else if (r === "neve") c = [236, 240, 246];
         else c = [96, 150, 62];
+        // transição para a neve: manchas brancas que vão aumentando
+        const fn = fatorNeve(x, z);
+        if (fn > 0 && margem >= 8 && (r === "campo" || r === "neve")) {
+          const mancha = (Math.sin(x * 0.045 + z * 0.02) + Math.sin(z * 0.06 - x * 0.025)) * 0.18;
+          let t = Math.max(0, Math.min(1, fn * 1.5 - 0.15 + mancha));
+          t = t * t * (3 - 2 * t);
+          c = [96 + (236 - 96) * t, 150 + (240 - 150) * t, 62 + (246 - 62) * t];
+        }
         const ruido = 0.9 + Math.random() * 0.14;
         const p = (py * l + px) * 4;
         img.data[p] = c[0] * ruido;

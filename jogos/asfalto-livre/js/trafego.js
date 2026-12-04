@@ -143,27 +143,36 @@ function planejar(c) {
   };
 }
 
-function criarCarroTransito() {
-  for (let tentativa = 0; tentativa < 50; tentativa++) {
+// coloca o carro numa rua qualquer, longe dos cruzamentos, dos outros carros e do jogador
+function posicionar(c, longeDe) {
+  for (let tentativa = 0; tentativa < 80; tentativa++) {
     const linha = (Math.floor(Math.random() * 7) - 3) * QUADRA;
     const pos = -CIDADE + 15 + Math.random() * (CIDADE * 2 - 30);
     const sentido = Math.random() < 0.5 ? 1 : -1;
     const noX = Math.random() < 0.5;
-    const c = {
-      fx: noX ? sentido : 0, fz: noX ? 0 : sentido, v: 0, vmax: 9 + Math.random() * 4,
-      cor: Math.floor(Math.random() * CORES_CARRO.length), ang: 0
-    };
-    // longe dos cruzamentos e dos outros carros
     const resto = ((pos % QUADRA) + QUADRA) % QUADRA;
     if (resto < 15 || resto > QUADRA - 15) continue;
-    c.x = noX ? pos : linha - c.fz * FAIXA;
-    c.z = noX ? linha + c.fx * FAIXA : pos;
-    if (carros.some(function (o) { return Math.hypot(o.x - c.x, o.z - c.z) < 12; })) continue;
-    c.ang = Math.atan2(c.fx, c.fz);
+    const fx = noX ? sentido : 0;
+    const fz = noX ? 0 : sentido;
+    const x = noX ? pos : linha - fz * FAIXA;
+    const z = noX ? linha + fx * FAIXA : pos;
+    if (carros.some(function (o) { return o !== c && Math.hypot(o.x - x, o.z - z) < 12; })) continue;
+    if (longeDe && Math.hypot(longeDe.x - x, longeDe.z - z) < 120) continue;
+    c.fx = fx; c.fz = fz; c.x = x; c.z = z; c.v = 0;
+    c.ang = Math.atan2(fx, fz);
     planejar(c);
-    carros.push(c);
-    return;
+    return true;
   }
+  return false;
+}
+
+function criarCarroTransito() {
+  const c = {
+    v: 0, vmax: 9 + Math.random() * 4, cor: Math.floor(Math.random() * CORES_CARRO.length),
+    // empurrão da batida (o carro sai um pouco do lugar e depois volta para a faixa)
+    empX: 0, empZ: 0, empGiro: 0, parado: 0, dano: 0, quebrado: 0
+  };
+  if (posicionar(c)) carros.push(c);
 }
 
 export function montarTrafego(quanto) {
@@ -173,13 +182,18 @@ export function montarTrafego(quanto) {
   for (let i = 0; i < total; i++) criarCarroTransito();
   const n = carros.length;
   // partes do carro, já na posição certa em relação ao centro do carro
-  const cores = new Float32Array(n * 4);
-  carros.forEach(function (c, i) {
-    const k = cor(CORES_CARRO[c.cor]);
-    cores.set([k.r, k.g, k.b, 1], i * 4);
+  // a lataria é uma malha para cada carro: assim cada um pode ser amassado num lugar diferente
+  const pinturas = CORES_CARRO.map(function (hex, i) {
+    return material("matTransito" + i, { albedoColor: cor(hex), metallic: 0.5, roughness: 0.3 });
   });
-  const lataria = B.MeshBuilder.CreateBox("transitoLataria", { width: 1.9, height: 0.75, depth: 4.3 }, cena);
-  lataria.material = material("matTransito", { albedoColor: new B.Color3(1, 1, 1), metallic: 0.5, roughness: 0.3 });
+  carros.forEach(function (c, i) {
+    c.lataria = caixaDividida("transitoLataria" + i, 1.9, 0.75, 4.3);
+    c.lataria.material = pinturas[c.cor];
+    c.lataria.rotationQuaternion = new B.Quaternion();
+    c.lataria.receiveShadows = true;
+    c.formaOriginal = c.lataria.getVerticesData(B.VertexBuffer.PositionKind).slice();
+    projetarSombra(c.lataria);
+  });
   const cabine = B.MeshBuilder.CreateBox("transitoCabine", { width: 1.65, height: 0.6, depth: 2.2 }, cena);
   cabine.material = material("matTransitoVidro", { albedoColor: cor("#1a2430"), metallic: 0.3, roughness: 0.1 });
   const roda = B.MeshBuilder.CreateCylinder("transitoRodas", { height: 0.28, diameter: 0.66, tessellation: 12 }, cena);
@@ -190,7 +204,6 @@ export function montarTrafego(quanto) {
   lanterna.material = material("matTransitoLanterna", { albedoColor: cor("#600000"), emissiveColor: cor("#ff1010"), emissiveIntensity: 0.4 });
   const deitada = B.Matrix.RotationZ(Math.PI / 2);
   pecas = [
-    { malha: lataria, locais: [B.Matrix.Translation(0, 0.72, 0)], buffer: malhaMovel(lataria, n, cores) },
     { malha: cabine, locais: [B.Matrix.Translation(0, 1.38, -0.25)], buffer: malhaMovel(cabine, n) },
     {
       malha: roda, buffer: malhaMovel(roda, n * 4),
@@ -201,13 +214,16 @@ export function montarTrafego(quanto) {
     { malha: farol, locais: [B.Matrix.Translation(0, 0.82, 2.16)], buffer: malhaMovel(farol, n) },
     { malha: lanterna, locais: [B.Matrix.Translation(0, 0.85, -2.16)], buffer: malhaMovel(lanterna, n) }
   ];
-  projetarSombra(lataria);
   projetarSombra(cabine);
 }
 
 export function mostrarTrafego(sim) {
   visivel = sim;
   if (pecas) pecas.forEach(function (p) { p.malha.setEnabled(sim); });
+  carros.forEach(function (c) {
+    if (c.lataria) c.lataria.setEnabled(sim);
+    if (c.fumaca) { if (sim && c.quebrado > 0) c.fumaca.start(); else c.fumaca.stop(); }
+  });
 }
 
 // velocidade que o carro quer ter agora (sinal e carro da frente)
@@ -241,6 +257,21 @@ function velocidadeAlvo(c, jogador) {
 }
 
 function andar(c, dt, jogador) {
+  // carro quebrado fica parado soltando fumaça; depois de um tempo o guincho leva embora
+  if (c.quebrado > 0) {
+    c.v = 0;
+    c.quebrado += dt;
+    if (c.quebrado > 25) consertar(c, jogador);
+    return;
+  }
+  // depois da batida o motorista fica parado uns segundos e volta devagar para a faixa
+  if (c.parado > 0) {
+    c.parado -= dt;
+    c.v = 0;
+    return;
+  }
+  const volta = Math.exp(-dt * 0.7);
+  c.empX *= volta; c.empZ *= volta; c.empGiro *= volta;
   const alvo = velocidadeAlvo(c, jogador);
   if (c.v > alvo) c.v = Math.max(alvo, c.v - 10 * dt);
   else c.v = Math.min(alvo, c.v + 3.5 * dt);
@@ -278,16 +309,19 @@ function andar(c, dt, jogador) {
   }
 }
 
-// o carro do jogador bate nos carros do trânsito (eles são pesados e não saem do lugar)
+// o carro do jogador bate nos carros do trânsito: eles são empurrados e amassam onde levaram a pancada
 export function colidirTrafego(f) {
   if (!visivel) return;
   for (const c of carros) {
-    if (Math.abs(c.x - f.x) > 8 || Math.abs(c.z - f.z) > 8) continue;
-    const sx = Math.sin(c.ang);
-    const sz = Math.cos(c.ang);
+    const cx = c.x + c.empX;
+    const cz = c.z + c.empZ;
+    if (Math.abs(cx - f.x) > 8 || Math.abs(cz - f.z) > 8) continue;
+    const ang = c.ang + c.empGiro;
+    const sx = Math.sin(ang);
+    const sz = Math.cos(ang);
     for (const off of [-1.1, 1.1]) {
-      let nx = f.x - (c.x + sx * off);
-      let nz = f.z - (c.z + sz * off);
+      let nx = f.x - (cx + sx * off);
+      let nz = f.z - (cz + sz * off);
       const dist = Math.hypot(nx, nz);
       const minimo = RAIO_CARRO + 1.1;
       if (dist >= minimo || dist < 0.001) continue;
@@ -296,15 +330,166 @@ export function colidirTrafego(f) {
       f.z += nz * (minimo - dist);
       const vn = f.vx * nx + f.vz * nz;
       if (vn < 0) {
+        const forca = -vn;
         f.vx -= 1.3 * vn * nx;
         f.vz -= 1.3 * vn * nz;
         f.vx *= 0.85;
         f.vz *= 0.85;
-        f.batida = Math.max(f.batida, -vn);
-        c.v *= 0.3;
+        f.batida = Math.max(f.batida, forca);
+        if (forca > 2.5) bater(c, cx + sx * off + nx * 1.1, cz + sz * off + nz * 1.1, nx, nz, forca);
       }
     }
   }
+}
+
+// ponto da batida (px, pz), direção do empurrão (do carro para o jogador: nx, nz) e força em m/s
+function bater(c, px, pz, nx, nz, forca) {
+  const ang = c.ang + c.empGiro;
+  const cos = Math.cos(ang);
+  const sen = Math.sin(ang);
+  // passa o ponto e a direção para o "jeito do carro" (x = lado, z = frente)
+  const dx = px - (c.x + c.empX);
+  const dz = pz - (c.z + c.empZ);
+  const lx = Math.max(-0.95, Math.min(0.95, dx * cos - dz * sen));
+  const lz = Math.max(-2.15, Math.min(2.15, dx * sen + dz * cos));
+  const entraX = -(nx * cos - nz * sen);
+  const entraZ = -(nx * sen + nz * cos);
+  amassar(c, lx, lz, entraX, entraZ, forca);
+  // empurrão e giro
+  const empurra = Math.min(2.2, forca * 0.09);
+  c.empX -= nx * empurra;
+  c.empZ -= nz * empurra;
+  const longe = Math.hypot(c.empX, c.empZ);
+  if (longe > 3) { c.empX *= 3 / longe; c.empZ *= 3 / longe; } // não sai muito da rua
+  c.empGiro += Math.max(-0.6, Math.min(0.6, (lz * entraX - lx * entraZ) * forca * 0.012));
+  c.parado = 2.5 + Math.min(3, forca * 0.1);
+  c.v = 0;
+  c.dano += forca;
+  if (c.dano > 45 && c.quebrado === 0) quebrar(c);
+}
+
+function amassar(c, px, pz, entraX, entraZ, forca) {
+  const malha = c.lataria;
+  const pos = malha.getVerticesData(B.VertexBuffer.PositionKind);
+  const raio = Math.min(1.7, 0.7 + forca * 0.04);
+  const fundo = Math.min(0.38, forca * 0.018);
+  for (let i = 0; i < pos.length; i += 3) {
+    const d = Math.hypot(pos[i] - px, (pos[i + 1] - 0.05) * 1.4, pos[i + 2] - pz);
+    if (d >= raio) continue;
+    const k = (1 - d / raio) * (1 - d / raio) * fundo;
+    const x = pos[i];
+    const z = pos[i + 2];
+    // não deixa a lataria atravessar o meio do carro
+    pos[i] = Math.abs(x) > 0.3 ? Math.sign(x) * Math.max(0.3, Math.abs(x + entraX * k)) : x + entraX * k;
+    pos[i + 2] = Math.abs(z) > 0.8 ? Math.sign(z) * Math.max(0.8, Math.abs(z + entraZ * k)) : z + entraZ * k;
+    if (pos[i + 1] > 0) pos[i + 1] -= k * 0.25; // o teto afunda um pouquinho
+  }
+  malha.updateVerticesData(B.VertexBuffer.PositionKind, pos);
+  const normais = [];
+  B.VertexData.ComputeNormals(pos, malha.getIndices(), normais);
+  malha.updateVerticesData(B.VertexBuffer.NormalKind, normais);
+}
+
+let texFumaca = null;
+function quebrar(c) {
+  c.quebrado = 0.001;
+  if (!texFumaca) {
+    texFumaca = new B.DynamicTexture("texFumacaTransito", { width: 64, height: 64 }, cena, true);
+    const g = texFumaca.getContext();
+    const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+    grad.addColorStop(0, "rgba(60,60,60,0.9)");
+    grad.addColorStop(1, "rgba(60,60,60,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+    texFumaca.update();
+    texFumaca.hasAlpha = true;
+  }
+  if (!c.fumaca) {
+    const p = new B.ParticleSystem("fumacaTransito", 60, cena);
+    p.particleTexture = texFumaca;
+    p.emitter = c.lataria;
+    p.minEmitBox = new B.Vector3(-0.5, 0.4, 1.2);
+    p.maxEmitBox = new B.Vector3(0.5, 0.5, 1.9);
+    p.direction1 = new B.Vector3(-0.3, 1, -0.3);
+    p.direction2 = new B.Vector3(0.3, 1.5, 0.3);
+    p.minEmitPower = 1;
+    p.maxEmitPower = 2;
+    p.minLifeTime = 1.5;
+    p.maxLifeTime = 3;
+    p.minSize = 0.6;
+    p.maxSize = 1.4;
+    p.addSizeGradient(0, 0.6);
+    p.addSizeGradient(1, 2.6);
+    p.color1 = new B.Color4(0.3, 0.3, 0.3, 0.6);
+    p.color2 = new B.Color4(0.2, 0.2, 0.2, 0.5);
+    p.colorDead = new B.Color4(0.2, 0.2, 0.2, 0);
+    p.emitRate = 18;
+    p.blendMode = B.ParticleSystem.BLENDMODE_STANDARD;
+    c.fumaca = p;
+  }
+  c.fumaca.start();
+}
+
+// o guincho levou: o carro volta novinho em outra rua, longe do jogador
+function consertar(c, jogador) {
+  if (!posicionar(c, jogador)) { c.quebrado = 20; return; }
+  c.quebrado = 0;
+  c.dano = 0;
+  c.parado = 0;
+  c.empX = 0; c.empZ = 0; c.empGiro = 0;
+  if (c.fumaca) c.fumaca.stop();
+  c.lataria.updateVerticesData(B.VertexBuffer.PositionKind, c.formaOriginal.slice());
+  const normais = [];
+  B.VertexData.ComputeNormals(c.formaOriginal, c.lataria.getIndices(), normais);
+  c.lataria.updateVerticesData(B.VertexBuffer.NormalKind, normais);
+}
+
+// caixa dividida em quadradinhos (uma caixa comum só tem os cantos e não dá para amassar)
+function caixaDividida(nome, l, a, p) {
+  const pos = [];
+  const ind = [];
+  const tam = [l, a, p];
+  // cada lado: eixo da normal e os dois eixos do lado
+  const lados = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
+  for (const [n, u, v] of lados) {
+    for (const sinal of [1, -1]) {
+      const nu = Math.max(1, Math.round(tam[u] / 0.3));
+      const nv = Math.max(1, Math.round(tam[v] / 0.3));
+      const inicio = pos.length / 3;
+      for (let j = 0; j <= nv; j++) {
+        for (let i = 0; i <= nu; i++) {
+          const pto = [0, 0, 0];
+          pto[n] = sinal * tam[n] / 2;
+          pto[u] = (i / nu - 0.5) * tam[u];
+          pto[v] = (j / nv - 0.5) * tam[v];
+          pos.push(pto[0], pto[1], pto[2]);
+        }
+      }
+      for (let j = 0; j < nv; j++) {
+        for (let i = 0; i < nu; i++) {
+          const k = inicio + j * (nu + 1) + i;
+          // o sentido dos triângulos troca de um lado para o outro
+          if (sinal > 0) ind.push(k, k + 1, k + nu + 2, k, k + nu + 2, k + nu + 1);
+          else ind.push(k, k + nu + 2, k + 1, k, k + nu + 1, k + nu + 2);
+        }
+      }
+    }
+  }
+  let nor = [];
+  B.VertexData.ComputeNormals(pos, ind, nor);
+  // confere se as normais apontam para fora; se não, vira os triângulos
+  if (nor[0] * pos[0] + nor[1] * pos[1] + nor[2] * pos[2] < 0) {
+    for (let i = 0; i < ind.length; i += 3) { const t = ind[i + 1]; ind[i + 1] = ind[i + 2]; ind[i + 2] = t; }
+    nor = [];
+    B.VertexData.ComputeNormals(pos, ind, nor);
+  }
+  const malha = new B.Mesh(nome, cena);
+  const vd = new B.VertexData();
+  vd.positions = pos;
+  vd.indices = ind;
+  vd.normals = nor;
+  vd.applyToMesh(malha, true);
+  return malha;
 }
 
 const mundoCarro = new B.Matrix();
@@ -319,9 +504,13 @@ export function atualizarTrafego(dt, jogador, noite) {
   if (!visivel || !pecas) return;
   for (const c of carros) andar(c, dt, jogador);
   carros.forEach(function (c, i) {
-    lugar.set(c.x, alturaDoCarro(c.x, c.z), c.z);
-    B.Quaternion.RotationAxisToRef(B.Axis.Y, c.ang, giro);
+    const x = c.x + c.empX;
+    const z = c.z + c.empZ;
+    lugar.set(x, alturaDoCarro(x, z), z);
+    B.Quaternion.RotationAxisToRef(B.Axis.Y, c.ang + c.empGiro, giro);
     B.Matrix.ComposeToRef(escala, giro, lugar, mundoCarro);
+    c.lataria.position.set(x, lugar.y + 0.72, z);
+    c.lataria.rotationQuaternion.copyFrom(giro);
     for (const p of pecas) {
       p.locais.forEach(function (local, j) {
         local.multiplyToRef(mundoCarro, temp);
@@ -330,6 +519,6 @@ export function atualizarTrafego(dt, jogador, noite) {
     }
   });
   pecas.forEach(function (p) { p.malha.thinInstanceBufferUpdated("matrix"); });
-  pecas[3].malha.material.emissiveIntensity = noite ? 4 : 0.2;
-  pecas[4].malha.material.emissiveIntensity = noite ? 1.6 : 0.4;
+  pecas[2].malha.material.emissiveIntensity = noite ? 4 : 0.2;
+  pecas[3].malha.material.emissiveIntensity = noite ? 1.6 : 0.4;
 }

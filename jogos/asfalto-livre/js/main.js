@@ -17,6 +17,8 @@ import * as UI from "./interface.js";
 import * as SOM from "./audio.js";
 import { montarTrafego, atualizarTrafego, mostrarTrafego, colidirTrafego } from "./trafego.js";
 import { montarPedestres, atualizarPedestres } from "./pedestres.js";
+import { montarBiomas, atualizarBiomas } from "./biomas.js";
+import { montarAnuncios, atualizarAnuncios } from "./anuncios.js";
 
 const B = window.BABYLON;
 const $ = UI.$;
@@ -34,6 +36,8 @@ const cena = CENA.cena;
 const camera = CENA.camera;
 montarTrafego(CENA.QUALIDADES[qualidade].natureza);
 montarPedestres(CENA.QUALIDADES[qualidade].natureza);
+montarBiomas(CENA.QUALIDADES[qualidade].natureza);
+montarAnuncios(CENA.QUALIDADES[qualidade].natureza);
 carregar();
 // se o carro salvo não existe mais, volta para o primeiro
 if (!CARROS.some(function (c) { return c.id === dados.carroAtual; })) dados.carroAtual = CARROS[0].id;
@@ -152,19 +156,78 @@ const CAMERAS = [{ dist: 7.5, alt: 2.6 }, { dist: 11.5, alt: 4 }, { dist: -0.4, 
 let camModo = 0;
 let tremor = 0;
 const camPos = new B.Vector3(0, 6, 50);
+// câmera 360: giro em volta do carro (camGiro) e altura do olhar (camAltura)
+let camGiro = 0;
+let camAltura = 0;
+let semMexerCamera = 99;   // segundos sem mexer na câmera (depois ela volta para trás do carro)
 
 function trocarCamera() { camModo = (camModo + 1) % CAMERAS.length; }
+
+function girarCamera(giro, altura) {
+  camGiro += giro;
+  camAltura = Math.max(-0.35, Math.min(1.2, camAltura + altura));
+  semMexerCamera = 0;
+}
+
+// mouse ou dedo arrastando na tela gira a câmera
+let arrastando = null;
+canvas.addEventListener("pointerdown", function (e) {
+  if (modo !== "livre" && modo !== "corrida") return;
+  arrastando = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", function (e) {
+  if (!arrastando || arrastando.id !== e.pointerId) return;
+  girarCamera(-(e.clientX - arrastando.x) * 0.006, (e.clientY - arrastando.y) * 0.004);
+  arrastando.x = e.clientX;
+  arrastando.y = e.clientY;
+});
+function soltarCamera(e) { if (arrastando && arrastando.id === e.pointerId) arrastando = null; }
+canvas.addEventListener("pointerup", soltarCamera);
+canvas.addEventListener("pointercancel", soltarCamera);
+canvas.style.touchAction = "none";
+
+// teclas I J K L (W A S D já dirigem o carro) e o analógico direito do controle
+function girarCameraPeloTeclado(dt) {
+  let g = 0;
+  let a = 0;
+  if (teclas["j"]) g += 1;
+  if (teclas["l"]) g -= 1;
+  if (teclas["i"]) a += 1;
+  if (teclas["k"]) a -= 1;
+  const lista = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const pad of lista) {
+    if (!pad) continue;
+    const ex = pad.axes[2] || 0;
+    const ey = pad.axes[3] || 0;
+    if (Math.abs(ex) > 0.2) g -= ex;
+    if (Math.abs(ey) > 0.2) a += ey;
+    break;
+  }
+  if (g !== 0 || a !== 0) girarCamera(g * 2.4 * dt, a * 1.2 * dt);
+}
 
 function atualizarCamera(dt, instantanea) {
   const f = jogador.fis;
   const c = CAMERAS[camModo];
-  const fx = Math.sin(f.ang);
-  const fz = Math.cos(f.ang);
+  // sem mexer por um tempo, a câmera volta sozinha para trás do carro
+  if (!instantanea) {
+    girarCameraPeloTeclado(dt);
+    semMexerCamera += dt;
+    if (semMexerCamera > 2.5 && !arrastando) {
+      camGiro = Math.atan2(Math.sin(camGiro), Math.cos(camGiro));
+      const volta = 1 - Math.exp(-dt * 3);
+      camGiro -= camGiro * volta;
+      camAltura -= camAltura * volta;
+    }
+  }
+  const fx = Math.sin(f.ang + camGiro);
+  const fz = Math.cos(f.ang + camGiro);
   const alturaCarro = alturaDoCarro(f.x, f.z);
-  const alvo = new B.Vector3(f.x - fx * c.dist, alturaCarro + c.alt, f.z - fz * c.dist);
+  const alvo = new B.Vector3(f.x - fx * c.dist, alturaCarro + c.alt + camAltura * Math.max(1, Math.abs(c.dist)), f.z - fz * c.dist);
   // a câmera não pode entrar dentro do morro
   alvo.y = Math.max(alvo.y, alturaChao(alvo.x, alvo.z) + 1);
-  const suave = instantanea ? 1 : 1 - Math.exp(-dt * (camModo === 2 ? 30 : 6));
+  const suave = instantanea || semMexerCamera < 0.2 ? 1 : 1 - Math.exp(-dt * (camModo === 2 ? 30 : 6));
   camPos.x += (alvo.x - camPos.x) * suave;
   camPos.y += (alvo.y - camPos.y) * suave;
   camPos.z += (alvo.z - camPos.z) * suave;
@@ -176,7 +239,8 @@ function atualizarCamera(dt, instantanea) {
   }
   const olhar = camModo === 2 ? 30 : 6;
   const alturaLonge = alturaDoCarro(f.x + fx * olhar, f.z + fz * olhar);
-  camera.setTarget(new B.Vector3(f.x + fx * olhar, (alturaCarro + alturaLonge) / 2 + (camModo === 2 ? 1.1 : 1.2), f.z + fz * olhar));
+  const olharAltura = camModo === 2 ? -camAltura * olhar * 0.6 : 0;
+  camera.setTarget(new B.Vector3(f.x + fx * olhar, (alturaCarro + alturaLonge) / 2 + (camModo === 2 ? 1.1 : 1.2) + olharAltura, f.z + fz * olhar));
   const vel = Math.abs(f.frente) / f.stats.vmax;
   const fovAlvo = 1.0 + vel * 0.22 + (f.usandoNitro ? 0.12 : 0);
   camera.fov += (fovAlvo - camera.fov) * Math.min(1, dt * 4);
@@ -620,6 +684,8 @@ engine.runRenderLoop(function () {
   if (modo !== "pausa") {
     atualizarTrafego(dt, modo === "corrida" ? null : jogador.fis, CENA.ehNoite);
     atualizarPedestres(dt, modo === "menu" ? null : jogador.fis);
+    atualizarBiomas(dt, modo === "menu" ? null : jogador.fis, camera.position.x, camera.position.z);
+    atualizarAnuncios(dt, CENA.ehNoite);
   }
   if (modo === "livre" || modo === "corrida") {
     acumulado += dt;

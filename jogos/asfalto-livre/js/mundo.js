@@ -275,6 +275,23 @@ export function alturaChao(x, z) {
 }
 
 // ---------------- REGIÕES ----------------
+// Ao sul da cidade a grama vai ganhando neve aos poucos até virar o bioma de neve
+export const INICIO_NEVE = 410;  // a partir daqui (indo para o sul) é neve de verdade
+const COMECO_TRANSICAO = 290;    // aqui começam as primeiras manchas de neve
+export function fatorNeve(x, z) {
+  if (!(z < 0 && Math.abs(x) <= -z)) return 0;
+  return Math.max(0, Math.min(1, (-z - COMECO_TRANSICAO) / (INICIO_NEVE - COMECO_TRANSICAO + 50)));
+}
+// número "aleatório" fixo para cada lugar (o mesmo ponto sempre dá o mesmo número)
+export function sorteDoLugar(x, z) {
+  const v = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+}
+// na transição: quanto mais neve, mais pinheiros no lugar das árvores comuns
+function arvoreDoLugar(x, z) {
+  return sorteDoLugar(x, z) < fatorNeve(x, z) * 1.2 ? "pinheiro" : "arvore";
+}
+
 export function regiao(x, z) {
   if (Math.max(Math.abs(x), Math.abs(z)) <= CIDADE + 40) return "cidade";
   if (x >= -615 && x <= -450 && z >= 30 && z <= 310) return "favela";
@@ -287,7 +304,7 @@ export function regiao(x, z) {
   if (Math.hypot(x - MIRANTE.x, z - MIRANTE.z) < MIRANTE.raio) return "mirante";
   if (Math.hypot(x - VILA.x, z - VILA.z) < VILA.raio) return "vila";
   if (x > 0 && Math.abs(z) < x) return "deserto";
-  if (z < 0 && Math.abs(x) <= -z) return "neve";
+  if (z < 0 && Math.abs(x) <= -z) return -z > INICIO_NEVE ? "neve" : "campo";
   if (x < 0 && Math.hypot(x, z) > RAIO_ANEL + 20) return "selva";
   return "campo";
 }
@@ -454,8 +471,8 @@ export function gerarObstaculos() {
       if (s < 0.02) caixas.push({ x: x, z: z, l: 18 + sorte() * 20, p: 18 + sorte() * 20, a: 12 + sorte() * 20, tipo: "mesa" });
       else if (s < 0.25) circulos.push({ x: x, z: z, r: 0.6, tipo: "cacto" });
       else if (s < 0.33) circulos.push({ x: x, z: z, r: 1.6, tipo: "pedra" });
-    } else if (reg === "neve") {
-      if (s < 0.45) circulos.push({ x: x, z: z, r: 1.1, tipo: "pinheiro" });
+    } else if (reg === "neve" || fatorNeve(x, z) > 0) {
+      if (s < 0.45) circulos.push({ x: x, z: z, r: 1.1, tipo: reg === "neve" ? "pinheiro" : arvoreDoLugar(x, z) });
       else if (s < 0.5) circulos.push({ x: x, z: z, r: 1.6, tipo: "pedra" });
     } else {
       if (s < 0.4) circulos.push({ x: x, z: z, r: 1.2, tipo: "arvore" });
@@ -469,6 +486,7 @@ export function gerarObstaculos() {
   gerarIndustrial(sorte);
   gerarVila(sorte);
   gerarMaisArvores();
+  gerarBiomas();
   // torre de rádio no alto do morro do mirante
   circulos.push({ x: MIRANTE.x + 18, z: MIRANTE.z, r: 2, tipo: "torre" });
   gerarBarreirasDoRio();
@@ -668,7 +686,7 @@ function gerarMaisArvores() {
     for (let n = 0; n < quantas; n++) {
       const x = cx + (sorte() - 0.5) * 26;
       const z = cz + (sorte() - 0.5) * 26;
-      if (lugarLivre(x, z)) circulos.push({ x: x, z: z, r: 1.2, tipo: "arvore" });
+      if (lugarLivre(x, z)) circulos.push({ x: x, z: z, r: 1.2, tipo: arvoreDoLugar(x, z) });
     }
   }
   // praças: uma roda de árvores perto da borda da grama
@@ -679,6 +697,95 @@ function gerarMaisArvores() {
       const z = p.z + Math.sin(a) * 24;
       if (naEstrada(x, z) || noCorredor(x, z, 4)) continue;
       circulos.push({ x: x, z: z, r: 1.2, tipo: "arvore" });
+    }
+  }
+}
+
+// ---------------- CARACTERÍSTICAS DE CADA BIOMA ----------------
+// neve: cabanas com chaminé e bonecos de neve · deserto: casas de adobe
+// selva: ocas de palha · os animais ficam em "animais" (o desenho e o movimento estão em animais.js)
+export const animais = [];
+
+function gerarBiomas() {
+  const sorte = criarSorte(777);
+  const casas = [];
+  const limite = { neve: 22, deserto: 18, selva: 12 };
+  const contagem = { neve: 0, deserto: 0, selva: 0 };
+  // casas na beira das estradas de cada bioma
+  for (const e of estradas) {
+    const dx = e.b[0] - e.a[0];
+    const dz = e.b[1] - e.a[1];
+    const comp = Math.hypot(dx, dz);
+    const nx = -dz / comp;
+    const nz = dx / comp;
+    for (let d = 0; d < comp; d += 22) {
+      if (sorte() > 0.35) continue;
+      const lado = sorte() < 0.5 ? 1 : -1;
+      const x = e.a[0] + dx * d / comp + nx * lado * (e.largura / 2 + 20);
+      const z = e.a[1] + dz * d / comp + nz * lado * (e.largura / 2 + 20);
+      const reg = regiao(x, z);
+      if (limite[reg] === undefined || contagem[reg] >= limite[reg]) continue;
+      if (naEstrada(x, z) || distanciaRio(x, z) < 10 || noCorredor(x, z, 5)) continue;
+      if (distanciaEstrada(x, z) < 6.5) continue;
+      if (casas.some(function (c) { return Math.hypot(c.x - x, c.z - z) < 30; })) continue;
+      contagem[reg]++;
+      const deitada = sorte() < 0.5; // casa virada de frente para x ou para z
+      if (reg === "neve") {
+        const casa = { x: x, z: z, l: deitada ? 8 : 6.5, p: deitada ? 6.5 : 8, a: 3.6, tipo: "cabana", ang: deitada ? Math.PI / 2 : 0 };
+        caixas.push(casa); casas.push(casa);
+        // boneco de neve no quintal
+        if (sorte() < 0.7) {
+          const bx = x + (sorte() < 0.5 ? -1 : 1) * 7;
+          const bz = z + (sorte() - 0.5) * 6;
+          if (!naEstrada(bx, bz)) circulos.push({ x: bx, z: bz, r: 0.8, tipo: "boneco" });
+        }
+      } else if (reg === "deserto") {
+        const casa = { x: x, z: z, l: 7 + sorte() * 3, p: 7 + sorte() * 3, a: 3.2 + Math.floor(sorte() * 2) * 2.8, tipo: "adobe", cor: Math.floor(sorte() * 3), ang: 0 };
+        caixas.push(casa); casas.push(casa);
+      } else {
+        const casa = { x: x, z: z, r: 3.6, tipo: "oca" };
+        circulos.push(casa); casas.push(casa);
+      }
+    }
+  }
+  // tira árvores, pedras e mato que ficaram dentro das casas
+  const ficam = circulos.filter(function (o) {
+    if (o.tipo === "oca" || o.tipo === "boneco" || o.tipo === "agua" || o.tipo === "grade") return true;
+    return !casas.some(function (c) { return Math.abs(c.x - o.x) < 7.5 && Math.abs(c.z - o.z) < 7.5; });
+  });
+  circulos.length = 0;
+  for (const o of ficam) circulos.push(o);
+  const enfeitesFicam = enfeites.filter(function (o) {
+    return o.tipo !== "arbusto" || !casas.some(function (c) { return Math.abs(c.x - o.x) < 6 && Math.abs(c.z - o.z) < 6; });
+  });
+  enfeites.length = 0;
+  for (const o of enfeitesFicam) enfeites.push(o);
+
+  // ANIMAIS: ursos polares na neve, camelos no deserto e vacas perto das fazendas
+  function bando(tipo, regioes, quantos, grupo) {
+    let feitos = 0;
+    for (let t = 0; t < 4000 && feitos < quantos; t++) {
+      const x = (sorte() * 2 - 1) * LIMITE;
+      const z = (sorte() * 2 - 1) * LIMITE;
+      if (Math.hypot(x, z) > LIMITE - 30 || regioes.indexOf(regiao(x, z)) < 0) continue;
+      if (naEstrada(x, z) || distanciaRio(x, z) < 15 || noCorredor(x, z, 10)) continue;
+      const n = 1 + Math.floor(sorte() * grupo);
+      for (let k = 0; k < n; k++) {
+        animais.push({ tipo: tipo, casaX: x, casaZ: z, x: x + (sorte() - 0.5) * 8, z: z + (sorte() - 0.5) * 8, ang: sorte() * Math.PI * 2 });
+      }
+      feitos++;
+    }
+  }
+  bando("urso", ["neve"], 10, 3);
+  bando("camelo", ["deserto"], 10, 4);
+  // vacas só em algumas fazendas (no máximo umas 45 no mapa)
+  for (const f of enfeites.filter(function (e) { return e.tipo === "fazenda"; })) {
+    if (sorte() > 0.3 || animais.filter(function (a) { return a.tipo === "vaca"; }).length > 45) continue;
+    const n = 2 + Math.floor(sorte() * 3);
+    for (let k = 0; k < n; k++) {
+      const x = f.x + 16 + sorte() * 10;
+      const z = f.z + (sorte() - 0.5) * 20;
+      animais.push({ tipo: "vaca", casaX: x, casaZ: z, x: x, z: z, ang: sorte() * Math.PI * 2 });
     }
   }
 }
