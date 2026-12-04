@@ -598,6 +598,43 @@
   cursor: default;
 }
 
+/* personalização do carro */
+#gar-visual {
+  margin: 0.6cqw 0;
+}
+.visual-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8cqw;
+  margin: 0.4cqw 0;
+  font-size: 1.1cqw;
+}
+.visual-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3cqw;
+  justify-content: flex-end;
+}
+.visual-opcoes button {
+  font-family: 'Russo One', sans-serif;
+  font-size: 0.95cqw;
+  padding: 0.25cqw 0.6cqw;
+  color: #e8ecff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.visual-opcoes button.escolhida {
+  border-color: #ffd23a;
+  color: #ffd23a;
+}
+.visual-opcoes .visual-cor {
+  width: 1.8cqw;
+  height: 1.8cqw;
+  padding: 0;
+}
+
 #gar-cores {
   display: flex;
   flex-wrap: wrap;
