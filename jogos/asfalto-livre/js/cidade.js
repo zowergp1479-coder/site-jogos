@@ -182,7 +182,7 @@ export function montarCidade() {
       coresToldo.push(t.r, t.g, t.b, 1);
     }
     // TERRAÇO: telhado baixo de telha em alguns prédios pequenos; nos outros, mureta e equipamentos
-    if (pr.a < 26 && sorte() < 0.45) {
+    if (pr.a < 34 && sorte() < 0.6) {
       const deitado = pr.l > pr.p;
       telhados.push(caixaEm(pr.x, topo, pr.z, (deitado ? pr.p : pr.l) + 0.8, 3.2, (deitado ? pr.l : pr.p) + 0.8, deitado ? Math.PI / 2 : 0));
       continue;
