@@ -97,6 +97,7 @@ document.addEventListener("keydown", function (e) {
   if (t === "r") voltarParaPista();
   if (t === "m") SOM.alternarSom();
   if (t === "e" || t === "enter") entrarNaCorridaPerto();
+  if (t === "f") alternarTelaCheia();
 });
 document.addEventListener("keyup", function (e) { teclas[e.key.toLowerCase()] = false; });
 window.addEventListener("blur", function () { for (const k in teclas) teclas[k] = false; });
@@ -576,6 +577,25 @@ clicar("pausa-sair", sairDaCorrida);
 clicar("pausa-garagem", function () { abrirGaragem("menu-pausa"); });
 clicar("pausa-menu", abrirMenuPrincipal);
 clicar("botao-pausa", alternarPausa);
+
+// ---------------- TELA CHEIA ----------------
+// os botões de dentro do jogo usam o mesmo botão TELA CHEIA que fica embaixo do jogo
+function alternarTelaCheia() {
+  $("botao-tela-cheia").click();
+}
+["menu-tela-cheia", "pausa-tela-cheia", "hud-tela-cheia"].forEach(function (id) {
+  $(id).addEventListener("click", function () { alternarTelaCheia(); $(id).blur(); });
+});
+function atualizarBotoesTelaCheia() {
+  const cheia = document.fullscreenElement || document.webkitFullscreenElement ||
+    document.querySelector(".area-jogo").classList.contains("tela-cheia-falsa");
+  document.querySelectorAll(".botao-tela-cheia-jogo").forEach(function (b) {
+    b.textContent = cheia ? "SAIR DA TELA CHEIA" : "TELA CHEIA";
+  });
+}
+document.addEventListener("fullscreenchange", atualizarBotoesTelaCheia);
+document.addEventListener("webkitfullscreenchange", atualizarBotoesTelaCheia);
+$("botao-tela-cheia").addEventListener("click", function () { setTimeout(atualizarBotoesTelaCheia, 50); });
 
 // ---------------- VOLTAR PARA A PISTA (R) ----------------
 function voltarParaPista() {
