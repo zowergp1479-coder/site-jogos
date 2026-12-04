@@ -173,7 +173,7 @@ export const becosDaCidade = {};
   const sorteBeco = criarSorte(77);
   for (let bx = -CIDADE; bx < CIDADE; bx += QUADRA) {
     for (let bz = -CIDADE; bz < CIDADE; bz += QUADRA) {
-      if (sorteBeco() > 0.3 || (Math.abs(bx + 40) < 50 && Math.abs(bz + 40) < 50)) continue;
+      if (sorteBeco() > 0.45 || (Math.abs(bx + 40) < 50 && Math.abs(bz + 40) < 50)) continue;
       const cx = bx + QUADRA / 2;
       const cz = bz + QUADRA / 2;
       if (sorteBeco() < 0.5) {
@@ -487,6 +487,8 @@ export function gerarObstaculos() {
   gerarVila(sorte);
   gerarMaisArvores();
   gerarBiomas();
+  gerarParque();
+  gerarDetalhesBecos();
   // torre de rádio no alto do morro do mirante
   circulos.push({ x: MIRANTE.x + 18, z: MIRANTE.z, r: 2, tipo: "torre" });
   gerarBarreirasDoRio();
@@ -787,6 +789,171 @@ function gerarBiomas() {
       const z = f.z + (sorte() - 0.5) * 20;
       animais.push({ tipo: "vaca", casaX: x, casaZ: z, x: x, z: z, ang: sorte() * Math.PI * 2 });
     }
+  }
+}
+
+// ---------------- PARQUE ----------------
+// Fica do lado oeste da cidade. Tem pista de corrida, brinquedos, piquenique,
+// barraquinhas de comida e área para os cachorros. (desenho em parque.js, pessoas em pedestres.js)
+export const PARQUE = { x: -350, z: -140, l: 130, p: 110 };
+
+// ponto do parque: u anda no eixo x e v no eixo z, a partir do meio
+export function pontoParque(u, v) { return [PARQUE.x + u, PARQUE.z + v]; }
+
+// pista de corrida: retângulo de cantos redondos
+function pistaDoParque() {
+  const pts = [];
+  const a = PARQUE.l / 2 - 9;
+  const b = PARQUE.p / 2 - 9;
+  const r = 14;
+  const cantos = [[a - r, b - r, 0], [-(a - r), b - r, 90], [-(a - r), -(b - r), 180], [a - r, -(b - r), 270]];
+  for (const c of cantos) {
+    for (let g = 0; g <= 90; g += 10) {
+      const ang = (c[2] + g) * Math.PI / 180;
+      pts.push(pontoParque(c[0] + Math.cos(ang) * r, c[1] + Math.sin(ang) * r));
+    }
+  }
+  return pts;
+}
+
+// balanço: cada cadeira vai e volta (o mesmo ângulo para o desenho e para a criança sentada)
+export function anguloBalanco(k, t) { return Math.sin(t * 2.1 + k * 1.7) * 0.55; }
+export function anguloGangorra(t) { return Math.sin(t * 1.3) * 0.28; }
+
+function gerarParque() {
+  const P = PARQUE;
+  const dentro = function (x, z, folga) { return Math.abs(x - P.x) < P.l / 2 + folga && Math.abs(z - P.z) < P.p / 2 + folga; };
+  // limpa o terreno (árvores, pedras, fazendas, animais)
+  const ficam = circulos.filter(function (o) { return !dentro(o.x, o.z, 4); });
+  circulos.length = 0;
+  for (const o of ficam) circulos.push(o);
+  const enf = enfeites.filter(function (o) { return !dentro(o.x, o.z, 12); });
+  enfeites.length = 0;
+  for (const o of enf) enfeites.push(o);
+  const bichos = animais.filter(function (o) { return !dentro(o.casaX, o.casaZ, 30); });
+  animais.length = 0;
+  for (const o of bichos) animais.push(o);
+
+  P.pista = pistaDoParque();
+  // árvores em volta do parque e alguns grupos lá dentro
+  const sorte = criarSorte(555);
+  for (let u = -P.l / 2 + 2; u <= P.l / 2 - 2; u += 11) {
+    for (const v of [-P.p / 2 + 2.5, P.p / 2 - 2.5]) {
+      const q = pontoParque(u + (sorte() - 0.5) * 3, v);
+      circulos.push({ x: q[0], z: q[1], r: 1.2, tipo: "arvore" });
+    }
+  }
+  for (let v = -P.p / 2 + 12; v <= P.p / 2 - 12; v += 11) {
+    for (const u of [-P.l / 2 + 2.5, P.l / 2 - 2.5]) {
+      const q = pontoParque(u, v + (sorte() - 0.5) * 3);
+      circulos.push({ x: q[0], z: q[1], r: 1.2, tipo: "arvore" });
+    }
+  }
+  for (const g of [[-5, 32], [5, -5], [-40, -15], [42, 30]]) {
+    for (let k = 0; k < 3; k++) {
+      const q = pontoParque(g[0] + (sorte() - 0.5) * 10, g[1] + (sorte() - 0.5) * 8);
+      circulos.push({ x: q[0], z: q[1], r: 1.2, tipo: "arvore" });
+    }
+  }
+  // PARQUINHO (canto nordeste)
+  P.balancos = { x: pontoParque(26, 30)[0], z: pontoParque(26, 30)[1], cadeiras: 3 };
+  P.escorregador = { x: pontoParque(40, 16)[0], z: pontoParque(40, 16)[1] };
+  P.gangorra = { x: pontoParque(18, 12)[0], z: pontoParque(18, 12)[1] };
+  P.trepa = { x: pontoParque(30, 6)[0], z: pontoParque(30, 6)[1] };
+  P.areia = { x: pontoParque(28, 18)[0], z: pontoParque(28, 18)[1] };
+  circulos.push({ x: P.balancos.x - 4, z: P.balancos.z, r: 0.5, tipo: "brinquedo" });
+  circulos.push({ x: P.balancos.x + 4, z: P.balancos.z, r: 0.5, tipo: "brinquedo" });
+  circulos.push({ x: P.escorregador.x, z: P.escorregador.z, r: 1.6, tipo: "brinquedo" });
+  circulos.push({ x: P.trepa.x, z: P.trepa.z, r: 2, tipo: "brinquedo" });
+  // PIQUENIQUE (canto noroeste): toalhas no chão e mesas
+  P.toalhas = [];
+  for (const t of [[-42, 30], [-30, 34], [-20, 24], [-36, 18], [-24, 10]]) {
+    const q = pontoParque(t[0], t[1]);
+    P.toalhas.push({ x: q[0], z: q[1], ang: sorte() * Math.PI, cor: Math.floor(sorte() * 4) });
+  }
+  P.mesas = [];
+  for (const t of [[-46, 6], [-12, 36]]) {
+    const q = pontoParque(t[0], t[1]);
+    P.mesas.push({ x: q[0], z: q[1] });
+    circulos.push({ x: q[0], z: q[1], r: 1.6, tipo: "mesa" });
+  }
+  // BARRAQUINHAS DE COMIDA (lado sul, viradas para o meio do parque)
+  P.barracas = [];
+  ["PIPOCA", "CACHORRO-QUENTE", "SORVETE", "PASTEL"].forEach(function (nome, k) {
+    const q = pontoParque(-24 + k * 15, -32);
+    const b = { x: q[0], z: q[1], nome: nome, cor: k };
+    P.barracas.push(b);
+    caixas.push({ x: q[0], z: q[1], l: 3.6, p: 2.4, a: 2.6, tipo: "barraca" });
+  });
+  // BANCOS em volta da pista
+  P.bancos = [];
+  for (const t of [[-20, -44], [10, -44], [-58, 0], [58, -10], [0, 44], [-30, 44]]) {
+    const q = pontoParque(t[0], t[1]);
+    const ang = Math.abs(t[0]) > 50 ? (t[0] > 0 ? -Math.PI / 2 : Math.PI / 2) : (t[1] > 0 ? Math.PI : 0);
+    P.bancos.push({ x: q[0], z: q[1], ang: ang });
+  }
+  // ÁREA DOS CACHORROS (sudeste)
+  const c = pontoParque(30, -14);
+  P.cachorros = { x: c[0], z: c[1], raio: 16 };
+}
+
+// ---------------- DETALHES DOS BECOS ----------------
+// Cada beco ganha lixo, caixas, sacos e grafites. Em alguns fica um grupo (gangue) em volta de um barril com fogo.
+export const becos = [];
+const CORES_GANGUE = ["#2e9e3a", "#7a2fb0", "#e8c21c", "#2a6fd0"];
+
+function gerarDetalhesBecos() {
+  const sorte = criarSorte(1992);
+  for (const chave of Object.keys(becosDaCidade)) {
+    const partes = chave.split(",");
+    const bx = Number(partes[0]);
+    const bz = Number(partes[1]);
+    const tipo = becosDaCidade[chave];
+    const b = {
+      bx: bx, bz: bz, tipo: tipo, gangue: sorte() < 0.4, corGangue: CORES_GANGUE[Math.floor(sorte() * 4)],
+      coisas: [], grafites: [], cobertas: []
+    };
+    // ponto do beco: "ao" = quanto andou ao longo do beco (0 a 80), "lado" = distância do meio (+/-)
+    b.ponto = function (ao, lado) {
+      return tipo === "x" ? [bx + ao, bz + QUADRA / 2 + lado] : [bx + QUADRA / 2 + lado, bz + ao];
+    };
+    // ângulo de quem está encostado na parede olhando para o meio do beco
+    b.olhar = function (lado) {
+      return tipo === "x" ? (lado > 0 ? Math.PI : 0) : (lado > 0 ? -Math.PI / 2 : Math.PI / 2);
+    };
+    const quantos = b.gangue ? 9 : 5;
+    for (let k = 0; k < quantos; k++) {
+      const ao = 14 + sorte() * 52;
+      const lado = (sorte() < 0.5 ? -1 : 1) * 4.6;
+      const q = b.ponto(ao, lado);
+      const r = sorte();
+      const coisa = r < 0.25 ? "lixeira" : r < 0.55 ? "sacos" : r < 0.8 ? "papelao" : "pneus";
+      b.coisas.push({ x: q[0], z: q[1], tipo: coisa, giro: sorte() * Math.PI, ang: b.olhar(lado) });
+      if (coisa === "lixeira") circulos.push({ x: q[0], z: q[1], r: 1, tipo: "lixeira" });
+    }
+    // lixo espalhado no chão e poças
+    for (let k = 0; k < (b.gangue ? 26 : 12); k++) {
+      const q = b.ponto(10 + sorte() * 60, (sorte() - 0.5) * 9);
+      b.coisas.push({ x: q[0], z: q[1], tipo: sorte() < 0.8 ? "papel" : "poca", giro: sorte() * Math.PI, ang: 0 });
+    }
+    // grafites nas paredes
+    for (let k = 0; k < (b.gangue ? 4 : 1); k++) {
+      const lado = (sorte() < 0.5 ? -1 : 1) * 5.4;
+      const q = b.ponto(16 + sorte() * 48, lado);
+      b.grafites.push({ x: q[0], z: q[1], ang: b.olhar(lado), qual: Math.floor(sorte() * 6), gangue: b.gangue && k < 2 });
+    }
+    // coberturas de metal entre os prédios (deixam o beco mais fechado e escuro)
+    for (let ao = 18; ao < 64; ao += 10 + sorte() * 8) {
+      if (sorte() < 0.35) continue;
+      const q = b.ponto(ao, 0);
+      b.cobertas.push({ x: q[0], z: q[1], comp: 4 + sorte() * 4, altura: 5.5 + sorte() * 4 });
+    }
+    if (b.gangue) {
+      const q = b.ponto(35 + sorte() * 10, 2.5 * (sorte() < 0.5 ? -1 : 1));
+      b.barril = { x: q[0], z: q[1] };
+      circulos.push({ x: q[0], z: q[1], r: 0.5, tipo: "barril" });
+    }
+    becos.push(b);
   }
 }
 

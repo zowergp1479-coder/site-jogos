@@ -125,7 +125,10 @@ function planejar(c) {
   const rx = -c.fz;
   const rz = c.fx;
   const opcoes = [];
-  if (dentroDaCidade(c.ox + c.fx * QUADRA, c.oz + c.fz * QUADRA)) opcoes.push("reto", "reto");
+  if (dentroDaCidade(c.ox + c.fx * QUADRA, c.oz + c.fz * QUADRA)) {
+    opcoes.push("reto", "reto");
+    if (ruaMovimentada(c)) opcoes.push("reto", "reto", "reto", "reto");
+  }
   if (dentroDaCidade(c.ox + rx * QUADRA, c.oz + rz * QUADRA)) opcoes.push("direita");
   if (dentroDaCidade(c.ox - rx * QUADRA, c.oz - rz * QUADRA)) opcoes.push("esquerda");
   c.virada = opcoes[Math.floor(Math.random() * opcoes.length)];
@@ -143,13 +146,22 @@ function planejar(c) {
   };
 }
 
+// ruas movimentadas: metade dos carros nasce nelas e eles preferem seguir reto por elas
+const MOVIMENTADAS = [{ noX: false, linha: 0 }, { noX: true, linha: 0 }, { noX: true, linha: -160 }, { noX: false, linha: 160 }];
+function ruaMovimentada(c) {
+  return MOVIMENTADAS.some(function (m) {
+    return m.noX ? c.fx !== 0 && Math.abs(c.z - c.fx * FAIXA - m.linha) < 1 : c.fz !== 0 && Math.abs(c.x + c.fz * FAIXA - m.linha) < 1;
+  });
+}
+
 // coloca o carro numa rua qualquer, longe dos cruzamentos, dos outros carros e do jogador
 function posicionar(c, longeDe) {
   for (let tentativa = 0; tentativa < 80; tentativa++) {
-    const linha = (Math.floor(Math.random() * 7) - 3) * QUADRA;
+    const movimentada = Math.random() < 0.5 ? MOVIMENTADAS[Math.floor(Math.random() * MOVIMENTADAS.length)] : null;
+    const linha = movimentada ? movimentada.linha : (Math.floor(Math.random() * 7) - 3) * QUADRA;
     const pos = -CIDADE + 15 + Math.random() * (CIDADE * 2 - 30);
     const sentido = Math.random() < 0.5 ? 1 : -1;
-    const noX = Math.random() < 0.5;
+    const noX = movimentada ? movimentada.noX : Math.random() < 0.5;
     const resto = ((pos % QUADRA) + QUADRA) % QUADRA;
     if (resto < 15 || resto > QUADRA - 15) continue;
     const fx = noX ? sentido : 0;
@@ -178,7 +190,7 @@ function criarCarroTransito() {
 export function montarTrafego(quanto) {
   montarSemaforos();
   atualizarSemaforos();
-  const total = Math.round(20 * Math.max(0.5, quanto));
+  const total = Math.round(48 * Math.max(0.5, quanto));
   for (let i = 0; i < total; i++) criarCarroTransito();
   const n = carros.length;
   // partes do carro, já na posição certa em relação ao centro do carro

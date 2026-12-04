@@ -426,7 +426,40 @@ function montarPredios() {
     for (let bz = -CIDADE; bz < CIDADE; bz += 80) lajes.push({ x: bx + 40, z: bz + 40 });
   }
   const laje = B.MeshBuilder.CreateBox("lajes", { width: 64, height: 0.3, depth: 64 }, cena);
-  laje.material = pbr("matLaje", { albedoColor: cor("#b4b2ac"), roughness: 0.95 });
+  // calçada de lajotas (com rachaduras e manchas) e o meio-fio mais claro na borda
+  const lajota = textura("texCalcada", 256, 256, function (g, l, a) {
+    g.fillStyle = "#b8b4ac";
+    g.fillRect(0, 0, l, a);
+    const n = 8;
+    const t = l / n;
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const v = 168 + Math.random() * 30;
+        g.fillStyle = "rgb(" + v + "," + (v - 4) + "," + (v - 10) + ")";
+        g.fillRect(i * t + 2, j * t + 2, t - 4, t - 4);
+      }
+    }
+    for (let i = 0; i < 1500; i++) {
+      g.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,0.08)" : "rgba(255,255,255,0.08)";
+      g.fillRect(Math.random() * l, Math.random() * a, 2, 2);
+    }
+    g.strokeStyle = "rgba(60,55,50,0.5)";
+    g.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      let x = Math.random() * l;
+      let y = Math.random() * a;
+      g.beginPath();
+      g.moveTo(x, y);
+      for (let k = 0; k < 5; k++) { x += (Math.random() - 0.5) * 30; y += (Math.random() - 0.5) * 30; g.lineTo(x, y); }
+      g.stroke();
+    }
+  });
+  lajota.uScale = 16;
+  lajota.vScale = 16;
+  laje.material = pbr("matLaje", { albedoTexture: lajota, roughness: 0.95 });
+  const meioFio = B.MeshBuilder.CreateBox("meioFio", { width: 64.4, height: 0.28, depth: 64.4 }, cena);
+  meioFio.material = pbr("matMeioFio", { albedoColor: cor("#d8d6d0"), roughness: 0.8 });
+  copias(meioFio, lajes, function (p) { return matriz(p.x, 0.14 + alturaChao(p.x, p.z), p.z, 0, 1); });
   copias(laje, lajes, function (p) { return matriz(p.x, 0.15 + alturaChao(p.x, p.z), p.z, 0, 1); });
   // mesas de pedra do deserto
   const mesas = caixas.filter(function (c) { return c.tipo === "mesa"; });

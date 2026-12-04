@@ -19,6 +19,9 @@ import { montarTrafego, atualizarTrafego, mostrarTrafego, colidirTrafego } from 
 import { montarPedestres, atualizarPedestres } from "./pedestres.js";
 import { montarBiomas, atualizarBiomas } from "./biomas.js";
 import { montarAnuncios, atualizarAnuncios } from "./anuncios.js";
+import { montarParque, atualizarParque } from "./parque.js";
+import { montarBecos, atualizarBecos } from "./becos.js";
+import { montarCidade, atualizarCidade } from "./cidade.js";
 
 const B = window.BABYLON;
 const $ = UI.$;
@@ -38,6 +41,9 @@ montarTrafego(CENA.QUALIDADES[qualidade].natureza);
 montarPedestres(CENA.QUALIDADES[qualidade].natureza);
 montarBiomas(CENA.QUALIDADES[qualidade].natureza);
 montarAnuncios(CENA.QUALIDADES[qualidade].natureza);
+montarParque();
+montarBecos(CENA.QUALIDADES[qualidade].natureza);
+montarCidade();
 carregar();
 // se o carro salvo não existe mais, volta para o primeiro
 if (!CARROS.some(function (c) { return c.id === dados.carroAtual; })) dados.carroAtual = CARROS[0].id;
@@ -703,7 +709,10 @@ engine.runRenderLoop(function () {
   // trânsito, semáforos e pedestres andam sempre (menos com o jogo pausado)
   if (modo !== "pausa") {
     atualizarTrafego(dt, modo === "corrida" ? null : jogador.fis, CENA.ehNoite);
-    atualizarPedestres(dt, modo === "menu" ? null : jogador.fis);
+    atualizarPedestres(dt, modo === "menu" ? null : jogador.fis, camera.position.x, camera.position.z);
+    atualizarParque(dt);
+    atualizarBecos(CENA.ehNoite);
+    atualizarCidade(CENA.ehNoite);
     atualizarBiomas(dt, modo === "menu" ? null : jogador.fis, camera.position.x, camera.position.z);
     atualizarAnuncios(dt, CENA.ehNoite);
   }
