@@ -1,6 +1,6 @@
 // INTERFACE: HUD, minimapa, garagem e telas de menu
 import { estradas, regiao, rio, LARGURA_RIO } from "./mundo.js";
-import { CARROS, MELHORIAS, CORES_PINTURA, statsDoCarro } from "./dados.js";
+import { CARROS, MELHORIAS, CORES_PINTURA, PERSONALIZACAO, VISUAL_PADRAO, statsDoCarro } from "./dados.js";
 import { dados, salvar } from "./salvar.js";
 
 export function $(id) { return document.getElementById(id); }
@@ -234,6 +234,40 @@ export function montarGaragem(aoMudar) {
         aoMudar(carro.id, true);
       });
       cores.appendChild(b);
+    });
+  }
+
+  // personalização: rodas, aerofólio, kits, adesivos, vidro e neon
+  const visual = $("gar-visual");
+  visual.innerHTML = "";
+  if (meu) {
+    if (!meu.visual) meu.visual = Object.assign({}, VISUAL_PADRAO);
+    PERSONALIZACAO.forEach(function (item) {
+      const linha = document.createElement("div");
+      linha.className = "visual-linha";
+      linha.innerHTML = "<span>" + item.nome + "</span>";
+      const botoes = document.createElement("div");
+      botoes.className = "visual-opcoes";
+      (item.opcoes || item.cores).forEach(function (op, k) {
+        const valor = item.cores ? op : k;
+        const b = document.createElement("button");
+        if (item.cores) {
+          b.className = "visual-cor";
+          b.style.background = op;
+        } else {
+          b.textContent = op;
+        }
+        if (meu.visual[item.id] === valor) b.classList.add("escolhida");
+        b.addEventListener("click", function () {
+          meu.visual[item.id] = valor;
+          salvar();
+          montarGaragem(aoMudar);
+          aoMudar(carro.id, true);
+        });
+        botoes.appendChild(b);
+      });
+      linha.appendChild(botoes);
+      visual.appendChild(linha);
     });
   }
 

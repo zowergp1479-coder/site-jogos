@@ -1,6 +1,6 @@
 // ASFALTO LIVRE - arquivo principal: junta mundo, carros, corridas, menus e controles
 import { carregar, salvar, dados } from "./salvar.js";
-import { CARROS, CORRIDAS, CAMPEONATO, corridaPorId, statsDoCarro } from "./dados.js";
+import { CARROS, CORRIDAS, CAMPEONATO, corridaPorId, statsDoCarro, visualAleatorio } from "./dados.js";
 import { criarCarroFisico, atualizarCarro, colidirCarros } from "./fisica.js";
 import { pensar, precisaResgate, resgatar } from "./ia.js";
 import {
@@ -31,6 +31,8 @@ CENA.montarCena(engine, qualidade);
 const cena = CENA.cena;
 const camera = CENA.camera;
 carregar();
+// se o carro salvo não existe mais, volta para o primeiro
+if (!CARROS.some(function (c) { return c.id === dados.carroAtual; })) dados.carroAtual = CARROS[0].id;
 // carrega os modelos 3D prontos antes de montar os carros
 await carregarModelos(CARROS);
 
@@ -60,7 +62,8 @@ function montarJogador(x, z, ang) {
     x !== undefined ? x : (antigo ? antigo.x : 0),
     z !== undefined ? z : (antigo ? antigo.z : 40),
     ang !== undefined ? ang : (antigo ? antigo.ang : Math.PI));
-  jogador.malha = criarCarro3D(modelo, dados.carros[dados.carroAtual].cor);
+  const meu = dados.carros[dados.carroAtual];
+  jogador.malha = criarCarro3D(modelo, meu.cor, meu.visual);
   jogador.farol = criarFarois(jogador.malha);
 }
 montarJogador(0, 40, Math.PI);
@@ -258,7 +261,7 @@ function iniciarCorrida(def, tipo) {
   // o carro do jogador passa a ser o da corrida
   jogador.fis = corrida.jogador.carro;
   rivais = corrida.participantes.filter(function (p) { return p.piloto; });
-  rivais.forEach(function (p) { p.malha = criarCarro3D(p.modelo, p.cor); });
+  rivais.forEach(function (p) { p.malha = criarCarro3D(p.modelo, p.cor, visualAleatorio()); });
   hora = CENA.HORARIOS[def.horario];
   CENA.aplicarHora(hora);
   modo = "corrida";

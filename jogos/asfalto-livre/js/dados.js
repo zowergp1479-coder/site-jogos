@@ -3,22 +3,49 @@ import { pontoAnel, liberarCorredor, gerarObstaculos, caminhoPorNome } from "./m
 
 // vmax em metros por segundo (x 3,6 = km/h), acel em m/s²
 export const CARROS = [
-  { id: "faisca", nome: "FAÍSCA 1.0", tipo: "compacto", preco: 0, vmax: 44, acel: 9, grip: 1.0, virar: 2.3, offroad: 0.2,
-    cor: "#e8442a", comprimento: 3.8, largura: 1.7, altura: 1.4,
+  { id: "faisca", nome: "FAÍSCA 1.0", tipo: "compacto", arquivo: "carro-faisca", preco: 0, vmax: 44, acel: 9, grip: 1.0, virar: 2.3, offroad: 0.2,
+    cor: "#e8442a", comprimento: 4.0, largura: 2.0, altura: 1.75,
     descricao: "Pequeno e fácil de controlar. Bom para aprender." },
-  { id: "coiote", nome: "COIOTE GT", tipo: "muscle", preco: 6000, vmax: 55, acel: 11, grip: 0.9, virar: 2.0, offroad: 0.15,
-    cor: "#2a6ae0", comprimento: 4.6, largura: 1.9, altura: 1.3,
+  { id: "coiote", nome: "COIOTE GT", tipo: "muscle", arquivo: "carro-coiote", preco: 6000, vmax: 55, acel: 11, grip: 0.9, virar: 2.0, offroad: 0.15,
+    cor: "#2a6ae0", comprimento: 4.8, largura: 2.0, altura: 1.4,
     descricao: "Motor forte e traseira solta. Ótimo para drift." },
-  { id: "duna", nome: "DUNA X4", tipo: "jipe", preco: 9000, vmax: 49, acel: 10, grip: 1.0, virar: 2.1, offroad: 0.85,
-    cor: "#d89a2a", comprimento: 4.2, largura: 2.0, altura: 1.8,
+  { id: "duna", nome: "DUNA X4", tipo: "jipe", arquivo: "carro-duna", preco: 9000, vmax: 49, acel: 10, grip: 1.0, virar: 2.1, offroad: 0.85,
+    cor: "#d89a2a", comprimento: 4.6, largura: 2.2, altura: 2.1,
     descricao: "Tração nas 4 rodas. Quase não perde velocidade na terra, areia e neve." },
-  { id: "raio", nome: "RAIO S", tipo: "esportivo", preco: 16000, vmax: 64, acel: 13, grip: 1.12, virar: 2.2, offroad: 0.1,
-    cor: "#f0d020", comprimento: 4.4, largura: 1.9, altura: 1.2,
+  { id: "raio", nome: "RAIO S", tipo: "esportivo", arquivo: "carro-raio", preco: 16000, vmax: 64, acel: 13, grip: 1.12, virar: 2.2, offroad: 0.1,
+    cor: "#f0d020", comprimento: 4.4, largura: 1.7, altura: 1.3,
     descricao: "Esportivo leve e grudado no chão." },
-  { id: "fantasma", nome: "FANTASMA V12", tipo: "super", preco: 32000, vmax: 74, acel: 15, grip: 1.15, virar: 2.15, offroad: 0.1,
-    cor: "#f4f4f4", comprimento: 4.6, largura: 2.0, altura: 1.15,
+  { id: "fantasma", nome: "FANTASMA V12", tipo: "super", arquivo: "carro-fantasma", preco: 32000, vmax: 74, acel: 15, grip: 1.15, virar: 2.15, offroad: 0.1,
+    cor: "#f4f4f4", comprimento: 4.6, largura: 2.1, altura: 1.2,
     descricao: "O carro mais rápido da cidade." }
 ];
+
+// PERSONALIZAÇÃO: cada peça serve em todos os carros (o jogo encaixa no lugar certo de cada modelo)
+export const PERSONALIZACAO = [
+  { id: "aro", nome: "RODAS", opcoes: ["ESPORTIVA", "RAIOS FINOS", "DISCO", "OFF-ROAD"] },
+  { id: "corAro", nome: "COR DA RODA", cores: ["#d0d0d8", "#1c1c20", "#e8c040", "#e8442a", "#2a6ae0"] },
+  { id: "aerofolio", nome: "AEROFÓLIO", opcoes: ["NENHUM", "LÂMINA", "GT", "ALTO"] },
+  { id: "kit", nome: "PARA-CHOQUES E SAIAS", opcoes: ["ORIGINAL", "ESPORTIVO", "RALLY"] },
+  { id: "adesivo", nome: "ADESIVOS", opcoes: ["NENHUM", "FAIXAS", "NÚMERO", "CORRIDA"] },
+  { id: "corAdesivo", nome: "COR DO ADESIVO", cores: ["#f4f4f4", "#1a1a22", "#f0d020", "#e8442a", "#2a6ae0"] },
+  { id: "vidro", nome: "VIDRO", opcoes: ["NORMAL", "ESCURO"] },
+  { id: "neon", nome: "NEON", opcoes: ["DESLIGADO", "AZUL", "ROSA", "VERDE", "ROXO"] }
+];
+export const CORES_NEON = ["", "#20a0ff", "#ff3ab0", "#30ff80", "#a040ff"];
+export const VISUAL_PADRAO = {
+  aro: 0, corAro: "#d0d0d8", aerofolio: 0, kit: 0, adesivo: 0, corAdesivo: "#f4f4f4", vidro: 0, neon: 0
+};
+
+// visual sorteado para os carros do computador
+export function visualAleatorio() {
+  const v = {};
+  PERSONALIZACAO.forEach(function (p) {
+    const lista = p.opcoes || p.cores;
+    const k = Math.floor(Math.random() * lista.length);
+    v[p.id] = p.cores ? lista[k] : k;
+  });
+  return v;
+}
 
 export const CORES_PINTURA = ["#e8442a", "#2a6ae0", "#f0d020", "#2ab060", "#f4f4f4", "#1a1a22", "#ff6ab0", "#8a3ae0", "#ff8a1a", "#20c0d0"];
 

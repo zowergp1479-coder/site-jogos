@@ -1,6 +1,7 @@
 // CARROS 3D, PARTÍCULAS, MARCAS DE PNEU, PORTAIS E MARCADORES (Babylon.js)
 import { cena, brilho, projetarSombra } from "./cena.js";
 import { alturaDoCarro, alturaTerreno } from "./mundo.js";
+import { VISUAL_PADRAO, CORES_NEON } from "./dados.js";
 
 const B = window.BABYLON;
 function cor(hex) { return B.Color3.FromHexString(hex); }
@@ -27,41 +28,84 @@ function comuns() {
 
 let contador = 0;
 
-// ---------- MODELOS 3D PRONTOS (arquivos .json na pasta modelos) ----------
-// O .json diz quais peças existem e guarda os números (posições, normais e triângulos) em base64.
+// ---------- MODELOS 3D DOS CARROS (feitos na Tripo, arquivos .json na pasta modelos) ----------
+// Cada arquivo traz as peças do carro já separadas por material (pintura, vidro, farol...),
+// onde ficam as rodas e os pontos onde encaixam aerofólio, kits, adesivos e neon.
 const moldes = {};
+
+// os números vêm em base64 dentro do json; aqui viram uma lista de números de novo
+function decodificar(texto, Tipo) {
+  const bytes = Uint8Array.from(atob(texto), function (c) { return c.charCodeAt(0); });
+  return new Tipo(bytes.buffer);
+}
 
 export async function carregarModelos(listaCarros) {
   for (const carro of listaCarros) {
     if (!carro.arquivo || moldes[carro.arquivo]) continue;
     try {
       const info = await (await fetch("modelos/" + carro.arquivo + ".json")).json();
-      // os números vêm em base64 dentro do json; aqui viram bytes de novo
-      const dadosBin = Uint8Array.from(atob(info.dados), function (c) { return c.charCodeAt(0); }).buffer;
       const pecas = info.pecas.map(function (p) {
-        const malha = new B.Mesh("molde-" + carro.arquivo + "-" + p.nome, cena);
+        // posições guardadas como números inteiros: voltam para metros com "min" e "passo"
+        const q = decodificar(p.pos, Int16Array);
+        const pos = new Float32Array(q.length);
+        for (let i = 0; i < q.length; i++) pos[i] = (q[i] + 32767) * p.passo[i % 3] + p.min[i % 3];
+        const n8 = decodificar(p.nor, Int8Array);
+        const nor = new Float32Array(n8.length);
+        for (let i = 0; i < n8.length; i++) nor[i] = n8[i] / 127;
+        const malha = new B.Mesh("molde-" + carro.arquivo + "-" + p.tipo, cena);
         const vd = new B.VertexData();
-        vd.positions = new Float32Array(dadosBin, p.pos[0], p.pos[1]);
-        vd.normals = new Float32Array(dadosBin, p.nor[0], p.nor[1]);
-        vd.indices = new Uint32Array(dadosBin, p.idx[0], p.idx[1]);
+        vd.positions = pos;
+        vd.normals = nor;
+        vd.indices = decodificar(p.idx, p.idx32 ? Uint32Array : Uint16Array);
         vd.applyToMesh(malha);
         malha.setEnabled(false); // o molde fica escondido, os carros usam cópias
-        return { nome: p.nome, centro: p.centro, malha: malha };
+        return { tipo: p.tipo, malha: malha };
       });
-      moldes[carro.arquivo] = pecas;
+      moldes[carro.arquivo] = { pecas: pecas, info: info };
     } catch (e) {
       // se o arquivo não carregar, o carro usa o desenho feito de caixas
       console.warn("Modelo não carregou:", carro.arquivo, e);
       carro.arquivo = null;
-      carro.tipo = "esportivo";
     }
   }
 }
 
-function criarCarroDeModelo(modelo, corHex) {
+// materiais usados por todos os carros de modelo (mostram os dois lados das faces)
+function materiaisDoModelo() {
   const M = comuns();
+  if (M.doModelo) return M.doModelo;
+  function pbr(nome, p) {
+    const m = new B.PBRMaterial(nome, cena);
+    m.maxSimultaneousLights = 4;
+    m.backFaceCulling = false;
+    Object.assign(m, p);
+    return m;
+  }
+  const vidro = pbr("vidro-modelo", { albedoColor: cor("#1a2230"), metallic: 0.4, roughness: 0.05, alpha: 0.85 });
+  const vidroEscuro = pbr("vidro-escuro", { albedoColor: cor("#050608"), metallic: 0.5, roughness: 0.05 });
+  vidro.clearCoat.isEnabled = true;
+  vidroEscuro.clearCoat.isEnabled = true;
+  M.doModelo = {
+    vidro: vidro, vidroEscuro: vidroEscuro,
+    preto: pbr("preto-modelo", { albedoColor: cor("#18181c"), metallic: 0.1, roughness: 0.55 }),
+    cromado: pbr("cromado-modelo", { albedoColor: cor("#e0e2e8"), metallic: 1, roughness: 0.15 }),
+    pneu: pbr("pneu-modelo", { albedoColor: cor("#121214"), metallic: 0, roughness: 0.9 })
+  };
+  return M.doModelo;
+}
+
+function criarCarroDeModelo(modelo, corHex, visual) {
+  const v = Object.assign({}, VISUAL_PADRAO, visual || {});
+  const MM = materiaisDoModelo();
+  const molde = moldes[modelo.arquivo];
+  const info = molde.info;
+  const P = info.pontos;
+  const L = 2 * Math.max(P.lateral, P.soleira); // largura da carroceria (sem os retrovisores)
   const id = "carro" + (contador++);
   const raiz = new B.TransformNode(id, cena);
+  const pecas = [];
+
+  // materiais só deste carro (pintura, faróis, lanternas, rodas, adesivos)
   const pintura = new B.PBRMaterial(id + "-pintura", cena);
   pintura.albedoColor = cor(corHex);
   pintura.metallic = 0.55;
@@ -70,66 +114,166 @@ function criarCarroDeModelo(modelo, corHex) {
   pintura.clearCoat.intensity = 1;
   pintura.clearCoat.roughness = 0.04;
   pintura.maxSimultaneousLights = 4;
+  pintura.backFaceCulling = false;
   const farolMat = new B.PBRMaterial(id + "-farol", cena);
   farolMat.albedoColor = cor("#ffffff");
   farolMat.emissiveColor = cor("#fff4d8");
   farolMat.emissiveIntensity = 0.3;
+  farolMat.backFaceCulling = false;
   const lanternaMat = new B.PBRMaterial(id + "-lanterna", cena);
   lanternaMat.albedoColor = cor("#600000");
   lanternaMat.emissiveColor = cor("#ff1010");
   lanternaMat.emissiveIntensity = 0.4;
-  if (!M.cromado) {
-    M.cromado = new B.PBRMaterial("cromado", cena);
-    M.cromado.albedoColor = cor("#e0e2e8");
-    M.cromado.metallic = 1;
-    M.cromado.roughness = 0.12;
-  }
-  // o modelo usa cópias dos materiais que mostram os dois lados das faces
-  if (!M.doModelo) {
-    M.doModelo = {
-      vidro: M.vidro.clone("vidro-modelo"), cromado: M.cromado.clone("cromado-modelo"),
-      plastico: M.preto.clone("plastico-modelo"), pneu: M.pneu.clone("pneu-modelo"), aro: M.aro.clone("aro-modelo")
-    };
-    for (const nome in M.doModelo) M.doModelo[nome].backFaceCulling = false;
-  }
-  pintura.backFaceCulling = false;
-  farolMat.backFaceCulling = false;
   lanternaMat.backFaceCulling = false;
+  const aroMat = new B.PBRMaterial(id + "-aro", cena);
+  aroMat.albedoColor = cor(v.corAro);
+  aroMat.metallic = 0.9;
+  aroMat.roughness = 0.25;
+
   const materialDe = {
-    pintura: pintura, vidro: M.doModelo.vidro, cromado: M.doModelo.cromado, plastico: M.doModelo.plastico,
-    farol: farolMat, lanterna: lanternaMat, pneu: M.doModelo.pneu, aro: M.doModelo.aro
+    pintura: pintura, vidro: v.vidro ? MM.vidroEscuro : MM.vidro, farol: farolMat, lanterna: lanternaMat,
+    preto: MM.preto, cromado: MM.cromado
   };
-  const pecas = [];
-  const suportes = {};
-  const rodas = [];
-  for (const p of moldes[modelo.arquivo]) {
-    const partes = p.nome.split("-"); // "corpo-pintura" ou "roda-fd-aro"
-    const tipo = partes[partes.length - 1];
-    const copia = p.malha.clone(id + "-" + p.nome);
+  for (const p of molde.pecas) {
+    const copia = p.malha.clone(id + "-" + p.tipo);
     copia.setEnabled(true);
-    copia.material = materialDe[tipo] || M.doModelo.plastico;
-    if (partes[0] === "roda") {
-      // cada roda tem um suporte (para esterçar) e um eixo (para girar)
-      const lado = partes[1];
-      if (!suportes[lado]) {
-        const suporte = new B.TransformNode(id + "-sup-" + lado, cena);
-        suporte.parent = raiz;
-        suporte.position.set(p.centro[0], p.centro[1], p.centro[2]);
-        const giro = new B.TransformNode(id + "-giro-" + lado, cena);
-        giro.parent = suporte;
-        suportes[lado] = giro;
-        rodas.push({ suporte: suporte, giro: giro, frente: p.centro[2] > 0 });
-      }
-      copia.parent = suportes[lado];
-    } else {
-      copia.parent = raiz;
-    }
+    copia.material = materialDe[p.tipo];
+    copia.parent = raiz;
     pecas.push(copia);
   }
+
+  // ajudante: cria uma caixa presa ao carro
+  function caixa(l, a, p, mat, x, y, z) {
+    const m = B.MeshBuilder.CreateBox(id + "-x" + pecas.length, { width: l, height: a, depth: p }, cena);
+    m.material = mat;
+    m.position.set(x, y, z);
+    m.parent = raiz;
+    pecas.push(m);
+    return m;
+  }
+  function cano(d, h, mat, x, y, z) {
+    const m = B.MeshBuilder.CreateCylinder(id + "-c" + pecas.length, { diameter: d, height: h, tessellation: 10 }, cena);
+    m.material = mat;
+    m.position.set(x, y, z);
+    m.parent = raiz;
+    pecas.push(m);
+    return m;
+  }
+
+  // faróis e lanternas que o modelo não trouxe
+  (info.luzes.farol || []).forEach(function (l) { caixa(0.36, 0.12, 0.08, farolMat, l[0], l[1], l[2] - 0.02); });
+  (info.luzes.lanterna || []).forEach(function (l) { caixa(0.38, 0.1, 0.08, lanternaMat, l[0], l[1], l[2] + 0.02); });
+
+  // RODAS: pneu + aro no estilo escolhido
+  const rodas = info.rodas.map(function (r, k) {
+    const suporte = new B.TransformNode(id + "-sup" + k, cena);
+    suporte.parent = raiz;
+    suporte.position.set(r.x, r.y, r.z);
+    const giro = new B.TransformNode(id + "-giro" + k, cena);
+    giro.parent = suporte;
+    montarRoda(id + "-roda" + k, r, v.aro, aroMat, MM, giro, pecas);
+    return { suporte: suporte, giro: giro, frente: r.z > 0 };
+  });
+
+  // AEROFÓLIO: fica em cima da tampa traseira
+  const ay = P.aerofolio[1];
+  const az = P.aerofolio[2];
+  if (v.aerofolio === 1) {
+    const lamina = caixa(L * 0.7, 0.05, 0.26, pintura, 0, ay + 0.03, az);
+    lamina.rotation.x = -0.18;
+  } else if (v.aerofolio >= 2) {
+    const alto = v.aerofolio === 2 ? 0.3 : 0.55;
+    caixa(L * 0.88, 0.05, 0.4, MM.preto, 0, ay + alto, az - 0.05);
+    [-1, 1].forEach(function (lado) {
+      caixa(0.05, alto, 0.12, MM.preto, lado * L * 0.27, ay + alto / 2, az);
+      caixa(0.03, 0.2, 0.46, MM.preto, lado * L * 0.44, ay + alto + 0.05, az - 0.05);
+    });
+  }
+
+  // KIT DE PARA-CHOQUES E SAIAS
+  const frenteRodas = Math.max.apply(null, info.rodas.map(function (r) { return r.z; }));
+  const trasRodas = Math.min.apply(null, info.rodas.map(function (r) { return r.z; }));
+  const raio = info.rodas[0].raio;
+  if (v.kit === 1) {
+    // esportivo: lâmina na frente, saias laterais e difusor atrás
+    caixa(L * 0.86, 0.05, 0.32, MM.preto, 0, 0.15, P.frente - 0.14);
+    const compSaia = frenteRodas - trasRodas - raio * 2 - 0.2;
+    [-1, 1].forEach(function (lado) {
+      caixa(0.1, 0.14, compSaia, MM.preto, lado * (P.soleira - 0.02), 0.22, (frenteRodas + trasRodas) / 2);
+    });
+    caixa(L * 0.62, 0.07, 0.3, MM.preto, 0, 0.2, P.tras + 0.14);
+    for (let k = -2; k <= 2; k++) caixa(0.03, 0.16, 0.3, MM.preto, k * L * 0.13, 0.26, P.tras + 0.14);
+  } else if (v.kit === 2) {
+    // rally: protetor na frente, para-barros atrás das rodas e barra de luzes no teto
+    const zb = P.frente + 0.1;
+    [-1, 1].forEach(function (lado) { cano(0.07, 0.75, MM.preto, lado * L * 0.3, 0.6, zb); });
+    const barra = cano(0.07, L * 0.66, MM.preto, 0, 0.95, zb);
+    barra.rotation.z = Math.PI / 2;
+    const barra2 = cano(0.07, L * 0.66, MM.preto, 0, 0.45, zb);
+    barra2.rotation.z = Math.PI / 2;
+    info.rodas.forEach(function (r) {
+      caixa(r.largura + 0.04, 0.32, 0.02, MM.preto, r.x, 0.25, r.z - r.raio - 0.08);
+    });
+    caixa(L * 0.55, 0.08, 0.12, MM.preto, 0, P.teto + 0.06, P.tetoZ + 0.25);
+    for (let k = 0; k < 4; k++) {
+      const luz = cano(0.13, 0.04, farolMat, (k - 1.5) * L * 0.13, P.teto + 0.08, P.tetoZ + 0.32);
+      luz.rotation.x = Math.PI / 2;
+    }
+  }
+
+  // ADESIVOS: faixas por cima do carro e número nas portas
+  const corAdesivo = new B.PBRMaterial(id + "-adesivo", cena);
+  corAdesivo.albedoColor = cor(v.corAdesivo);
+  corAdesivo.roughness = 0.35;
+  corAdesivo.backFaceCulling = false;
+  if (v.adesivo === 1 || v.adesivo === 3) {
+    [-0.17, 0.17].forEach(function (x, k) {
+      const esq = [];
+      const dir = [];
+      info.perfil.forEach(function (pz) {
+        esq.push(new B.Vector3(x - 0.08, pz[1] + 0.012, pz[0]));
+        dir.push(new B.Vector3(x + 0.08, pz[1] + 0.012, pz[0]));
+      });
+      const faixa = B.MeshBuilder.CreateRibbon(id + "-faixa" + k, { pathArray: [esq, dir], sideOrientation: B.Mesh.DOUBLESIDE }, cena);
+      faixa.material = corAdesivo;
+      faixa.parent = raiz;
+      pecas.push(faixa);
+    });
+  }
+  if (v.adesivo === 2 || v.adesivo === 3) {
+    const numeroMat = new B.PBRMaterial(id + "-numero", cena);
+    numeroMat.albedoTexture = texturaNumero(v.corAdesivo, 7 + (contador % 80));
+    numeroMat.albedoTexture.hasAlpha = true;
+    numeroMat.useAlphaFromAlbedoTexture = true;
+    numeroMat.roughness = 0.4;
+    numeroMat.backFaceCulling = false;
+    [-1, 1].forEach(function (lado) {
+      const placa = B.MeshBuilder.CreatePlane(id + "-num" + lado, { size: 0.62 }, cena);
+      placa.material = numeroMat;
+      placa.parent = raiz;
+      placa.position.set(lado * (P.lateral + 0.02), P.numeroY, 0);
+      placa.rotation.y = lado * Math.PI / 2; // o número fica virado para fora do carro
+      pecas.push(placa);
+    });
+  }
+
+  // NEON: uma placa que brilha embaixo do carro
+  if (v.neon > 0) {
+    const neonMat = new B.PBRMaterial(id + "-neon", cena);
+    neonMat.albedoColor = cor("#000000");
+    neonMat.emissiveColor = cor(CORES_NEON[v.neon]);
+    neonMat.emissiveIntensity = 2.5;
+    neonMat.alpha = 0.85;
+    neonMat.backFaceCulling = false;
+    const neon = B.MeshBuilder.CreateGround(id + "-neon", { width: L + 0.3, height: info.medidas.comprimento * 0.8 }, cena);
+    neon.material = neonMat;
+    neon.parent = raiz;
+    neon.position.y = 0.09;
+  }
+
   pecas.forEach(function (m) { projetarSombra(m); });
-  const C = modelo.comprimento;
-  const fumaca = criarFumaca(raiz, -C / 2 + 0.3);
-  const chama = criarChamaNitro(raiz, 0.35, -C / 2 - 0.15);
+  const fumaca = criarFumaca(raiz, P.tras + 0.3);
+  const chama = criarChamaNitro(raiz, 0.35, P.tras - 0.15);
   raiz.metadata = {
     rodas: rodas, farolMat: farolMat, lanternaMat: lanternaMat, pintura: pintura, modelo: modelo,
     fumaca: fumaca, chama: chama, pecas: pecas
@@ -137,9 +281,94 @@ function criarCarroDeModelo(modelo, corHex) {
   return raiz;
 }
 
+// uma roda: pneu e aro. Estilos: 0 esportiva (5 raios), 1 raios finos (10), 2 disco, 3 off-road
+function montarRoda(nome, r, estilo, aroMat, MM, giro, pecas) {
+  const partes = [];
+  const pneu = B.MeshBuilder.CreateCylinder(nome + "-pneu", { height: r.largura, diameter: r.raio * 2, tessellation: 22 }, cena);
+  pneu.rotation.z = Math.PI / 2;
+  pneu.material = MM.pneu;
+  pneu.parent = giro;
+  pecas.push(pneu);
+  const lado = r.x > 0 ? 1 : -1;
+  const fora = lado * (r.largura / 2 + 0.005);   // face de fora da roda
+  const R = r.raio * (estilo === 3 ? 0.58 : 0.7);  // raio do aro
+  // fundo do aro (escuro, aparece entre os raios)
+  const fundo = B.MeshBuilder.CreateCylinder(nome + "-fundo", { height: 0.03, diameter: R * 2, tessellation: 20 }, cena);
+  fundo.rotation.z = Math.PI / 2;
+  fundo.position.x = fora - lado * 0.03;
+  fundo.material = estilo === 2 ? aroMat : MM.preto;
+  fundo.parent = giro;
+  pecas.push(fundo);
+  // borda do aro
+  const borda = B.MeshBuilder.CreateTorus(nome + "-borda", { diameter: R * 2, thickness: 0.05, tessellation: 24 }, cena);
+  borda.rotation.z = Math.PI / 2;
+  borda.position.x = fora;
+  partes.push(borda);
+  // raios
+  const qtd = [5, 10, 0, 6][estilo];
+  const grossura = [0.07, 0.035, 0, 0.1][estilo];
+  for (let k = 0; k < qtd; k++) {
+    const raioAro = B.MeshBuilder.CreateBox(nome + "-raio" + k, { width: 0.04, height: R * 0.92, depth: grossura }, cena);
+    raioAro.position.y = R * 0.46;
+    raioAro.bakeCurrentTransformIntoVertices(); // o raio sai do centro
+    raioAro.rotation.x = k * Math.PI * 2 / qtd;
+    raioAro.position.x = fora;
+    partes.push(raioAro);
+  }
+  if (estilo === 2) {
+    // disco: furos escuros em volta
+    for (let k = 0; k < 8; k++) {
+      const a = k * Math.PI / 4;
+      const furo = B.MeshBuilder.CreateCylinder(nome + "-furo" + k, { height: 0.01, diameter: R * 0.32, tessellation: 10 }, cena);
+      furo.rotation.z = Math.PI / 2;
+      furo.position.set(fora + lado * 0.005, Math.cos(a) * R * 0.62, Math.sin(a) * R * 0.62);
+      furo.material = MM.preto;
+      furo.parent = giro;
+      pecas.push(furo);
+    }
+  }
+  if (estilo === 3) {
+    // off-road: anel grosso com parafusos (beadlock)
+    const anel = B.MeshBuilder.CreateTorus(nome + "-anel", { diameter: R * 2.2, thickness: 0.07, tessellation: 24 }, cena);
+    anel.rotation.z = Math.PI / 2;
+    anel.position.x = fora;
+    partes.push(anel);
+  }
+  // tampinha do meio
+  const tampa = B.MeshBuilder.CreateCylinder(nome + "-tampa", { height: 0.06, diameter: R * 0.35, tessellation: 12 }, cena);
+  tampa.rotation.z = Math.PI / 2;
+  tampa.position.x = fora;
+  partes.push(tampa);
+  // junta as partes do aro numa malha só (fica mais leve)
+  const aro = B.Mesh.MergeMeshes(partes, true);
+  aro.name = nome + "-aro";
+  aro.material = aroMat;
+  aro.parent = giro;
+  pecas.push(aro);
+}
+
+// número de corrida: um círculo com o número dentro
+function texturaNumero(corHex, numero) {
+  const tex = new B.DynamicTexture("numero" + numero + corHex, { width: 128, height: 128 }, cena, true);
+  const g = tex.getContext();
+  g.clearRect(0, 0, 128, 128);
+  g.fillStyle = corHex;
+  g.beginPath();
+  g.arc(64, 64, 60, 0, Math.PI * 2);
+  g.fill();
+  const escuro = parseInt(corHex.slice(1, 3), 16) + parseInt(corHex.slice(3, 5), 16) + parseInt(corHex.slice(5, 7), 16) < 300;
+  g.fillStyle = escuro ? "#ffffff" : "#111111";
+  g.font = "bold 72px sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(String(numero), 64, 68);
+  tex.update();
+  return tex;
+}
+
 // Monta um carro com caixas e cilindros. Cada tipo tem seu formato.
-export function criarCarro3D(modelo, corHex) {
-  if (modelo.arquivo && moldes[modelo.arquivo]) return criarCarroDeModelo(modelo, corHex);
+export function criarCarro3D(modelo, corHex, visual) {
+  if (modelo.arquivo && moldes[modelo.arquivo]) return criarCarroDeModelo(modelo, corHex, visual);
   const M = comuns();
   const id = "carro" + (contador++);
   const raiz = new B.TransformNode(id, cena);
