@@ -163,16 +163,14 @@ const CAMERAS = [{ dist: 7.5, alt: 2.6 }, { dist: 11.5, alt: 4 }, { dist: -0.4, 
 let camModo = 0;
 let tremor = 0;
 const camPos = new B.Vector3(0, 6, 50);
-// câmera 360: giro em volta do carro (camGiro) e altura do olhar (camAltura)
+// câmera 360: gira só para os lados, em volta do carro (camGiro)
 let camGiro = 0;
-let camAltura = 0;
 let semMexerCamera = 99;   // segundos sem mexer na câmera (depois ela volta para trás do carro)
 
 function trocarCamera() { camModo = (camModo + 1) % CAMERAS.length; }
 
-function girarCamera(giro, altura) {
+function girarCamera(giro) {
   camGiro += giro;
-  camAltura = Math.max(-0.35, Math.min(1.2, camAltura + altura));
   semMexerCamera = 0;
 }
 
@@ -185,7 +183,7 @@ canvas.addEventListener("pointerdown", function (e) {
 });
 canvas.addEventListener("pointermove", function (e) {
   if (!arrastando || arrastando.id !== e.pointerId) return;
-  girarCamera(-(e.clientX - arrastando.x) * 0.006, (e.clientY - arrastando.y) * 0.004);
+  girarCamera(-(e.clientX - arrastando.x) * 0.006);
   arrastando.x = e.clientX;
   arrastando.y = e.clientY;
 });
@@ -194,24 +192,19 @@ canvas.addEventListener("pointerup", soltarCamera);
 canvas.addEventListener("pointercancel", soltarCamera);
 canvas.style.touchAction = "none";
 
-// teclas I J K L (W A S D já dirigem o carro) e o analógico direito do controle
+// teclas J e L (W A S D já dirigem o carro) e o analógico direito do controle
 function girarCameraPeloTeclado(dt) {
   let g = 0;
-  let a = 0;
   if (teclas["j"]) g += 1;
   if (teclas["l"]) g -= 1;
-  if (teclas["i"]) a += 1;
-  if (teclas["k"]) a -= 1;
   const lista = navigator.getGamepads ? navigator.getGamepads() : [];
   for (const pad of lista) {
     if (!pad) continue;
     const ex = pad.axes[2] || 0;
-    const ey = pad.axes[3] || 0;
     if (Math.abs(ex) > 0.2) g -= ex;
-    if (Math.abs(ey) > 0.2) a += ey;
     break;
   }
-  if (g !== 0 || a !== 0) girarCamera(g * 2.4 * dt, a * 1.2 * dt);
+  if (g !== 0) girarCamera(g * 2.4 * dt);
 }
 
 function atualizarCamera(dt, instantanea) {
@@ -225,13 +218,12 @@ function atualizarCamera(dt, instantanea) {
       camGiro = Math.atan2(Math.sin(camGiro), Math.cos(camGiro));
       const volta = 1 - Math.exp(-dt * 3);
       camGiro -= camGiro * volta;
-      camAltura -= camAltura * volta;
     }
   }
   const fx = Math.sin(f.ang + camGiro);
   const fz = Math.cos(f.ang + camGiro);
   const alturaCarro = alturaDoCarro(f.x, f.z);
-  const alvo = new B.Vector3(f.x - fx * c.dist, alturaCarro + c.alt + camAltura * Math.max(1, Math.abs(c.dist)), f.z - fz * c.dist);
+  const alvo = new B.Vector3(f.x - fx * c.dist, alturaCarro + c.alt, f.z - fz * c.dist);
   // a câmera não pode entrar dentro do morro
   alvo.y = Math.max(alvo.y, alturaChao(alvo.x, alvo.z) + 1);
   const suave = instantanea || semMexerCamera < 0.2 ? 1 : 1 - Math.exp(-dt * (camModo === 2 ? 30 : 6));
@@ -246,8 +238,7 @@ function atualizarCamera(dt, instantanea) {
   }
   const olhar = camModo === 2 ? 30 : 6;
   const alturaLonge = alturaDoCarro(f.x + fx * olhar, f.z + fz * olhar);
-  const olharAltura = camModo === 2 ? -camAltura * olhar * 0.6 : 0;
-  camera.setTarget(new B.Vector3(f.x + fx * olhar, (alturaCarro + alturaLonge) / 2 + (camModo === 2 ? 1.1 : 1.2) + olharAltura, f.z + fz * olhar));
+  camera.setTarget(new B.Vector3(f.x + fx * olhar, (alturaCarro + alturaLonge) / 2 + (camModo === 2 ? 1.1 : 1.2), f.z + fz * olhar));
   const vel = Math.abs(f.frente) / f.stats.vmax;
   const fovAlvo = 1.0 + vel * 0.22 + (f.usandoNitro ? 0.12 : 0);
   camera.fov += (fovAlvo - camera.fov) * Math.min(1, dt * 4);
