@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Mundo Setup">
+  <title>Mundo Setup</title>
+  <rect width="64" height="64" rx="14" fill="#0B0D12"/>
+  <rect x="22.4" y="8" width="3.6" height="6" rx="0.96" fill="#00E5A8"/>
+  <rect x="22.4" y="50" width="3.6" height="6" rx="0.96" fill="#00E5A8"/>
+  <rect x="8" y="22.4" width="6" height="3.6" rx="0.96" fill="#00E5A8"/>
+  <rect x="50" y="22.4" width="6" height="3.6" rx="0.96" fill="#00E5A8"/>
+  <rect x="30.8" y="8" width="3.6" height="6" rx="0.96" fill="#00E5A8"/>
+  <rect x="30.8" y="50" width="3.6" height="6" rx="0.96" fill="#00E5A8"/>
+  <rect x="8" y="30.8" width="6" height="3.6" rx="0.96" fill="#00E5A8"/>
+  <rect x="50" y="30.8" width="6" height="3.6" rx="0.96" fill="#00E5A8"/>
+  <rect x="39.2" y="8" width="3.6" height="6" rx="0.96" fill="#00E5A8"/>
+  <rect x="39.2" y="50" width="3.6" height="6" rx="0.96" fill="#00E5A8"/>
+  <rect x="8" y="39.2" width="6" height="3.6" rx="0.96" fill="#00E5A8"/>
+  <rect x="50" y="39.2" width="6" height="3.6" rx="0.96" fill="#00E5A8"/>
+  <rect x="12.8" y="12.8" width="38.4" height="38.4" rx="7.2" fill="#131722" stroke="#00E5A8" stroke-width="2.4"/>
+  <path d="M22.4 18.56h3.84v3.84h-3.84zM37.76 18.56h3.84v3.84h-3.84zM22.4 22.4h7.68v3.84h-7.68zM33.92 22.4h7.68v3.84h-7.68zM22.4 26.24h3.84v3.84h-3.84zM30.08 26.24h3.84v3.84h-3.84zM37.76 26.24h3.84v3.84h-3.84zM22.4 30.08h3.84v3.84h-3.84zM30.08 30.08h3.84v3.84h-3.84zM37.76 30.08h3.84v3.84h-3.84zM22.4 33.92h3.84v3.84h-3.84zM37.76 33.92h3.84v3.84h-3.84zM22.4 37.76h3.84v3.84h-3.84zM37.76 37.76h3.84v3.84h-3.84zM22.4 41.6h3.84v3.84h-3.84zM37.76 41.6h3.84v3.84h-3.84z" fill="#00E5A8"/>
+  <rect x="42.8" y="17.6" width="3.6" height="3.6" fill="#F59E0B"/>
+</svg>
