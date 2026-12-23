@@ -787,3 +787,155 @@ html.travar-rolagem body {
   .revelar, .aparece { opacity: 1; transform: none; }
   .digitando { clip-path: none; }
 }
+
+/* =====================================================
+   UPGRADE CUSTO-BENEFÍCIO (página inicial)
+   ===================================================== */
+.upgrade-subtitulo {
+  text-align: center;
+  font-size: 15px;
+  max-width: 700px;
+  margin: -20px auto 36px;
+  line-height: 1.7;
+}
+
+.upgrade-cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  box-shadow: 6px 6px 0 var(--roxo-escuro);
+}
+
+.upgrade-tag {
+  font-size: 12px;
+  padding: 4px 10px;
+  background-color: var(--amarelo);
+  color: var(--roxo-escuro);
+}
+
+.upgrade-cartao h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--amarelo);
+}
+
+.upgrade-cartao p {
+  font-size: 15px;
+  flex: 1;
+}
+
+.upgrade-cartao .botao {
+  font-size: 11px;
+  padding: 14px 18px;
+}
+
+.upgrade-aviso {
+  text-align: center;
+  font-size: 12px;
+  color: var(--roxo-grade);
+  margin-top: 32px;
+}
+
+/* =====================================================
+   RECOMENDAÇÕES NAS PÁGINAS DOS JOGOS (abaixo do jogo)
+   ===================================================== */
+.recomendacoes {
+  margin: 30px 0;
+  padding: 20px;
+  border: 3px solid var(--amarelo);
+  background-color: var(--roxo-escuro);
+}
+
+.recomendacoes h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  color: var(--amarelo);
+  margin-bottom: 16px;
+}
+
+.recomendacoes-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.recomendacao {
+  display: block;
+  padding: 14px;
+  border: 2px solid var(--roxo-grade);
+  line-height: 1.6;
+}
+
+.recomendacao:hover {
+  border-color: var(--amarelo);
+}
+
+.recomendacao .upgrade-tag {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.recomendacao b {
+  display: block;
+  color: var(--amarelo);
+}
+
+.recomendacao span.texto-rec {
+  display: block;
+  font-size: 13px;
+}
+
+.recomendacoes .upgrade-aviso {
+  margin-top: 14px;
+  text-align: left;
+}
+
+/* Celular: menu com 5 links em uma linha só (fonte e espaços menores).
+   Em telas bem estreitas, se precisar quebrar, divide as linhas por igual. */
+@media (max-width: 600px) {
+  .topo nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    text-wrap: balance;
+  }
+
+  .topo nav a {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 380px) {
+  .topo nav {
+    gap: 6px 10px;
+  }
+
+  .topo nav a {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 340px) {
+  .topo nav {
+    gap: 6px 7px;
+  }
+
+  .topo nav a {
+    font-size: 11px;
+  }
+}
+
+/* Botão de página que ainda não existe: sem link, não rola a página */
+.botao-em-breve {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.botao-em-breve:hover {
+  transform: none;
+  box-shadow: 6px 6px 0 var(--roxo-escuro);
+}

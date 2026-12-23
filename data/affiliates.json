@@ -1,0 +1,33 @@
+{
+  "titulo": "Jogue melhor com seu setup",
+  "aviso": "Alguns links são de afiliados — você paga o mesmo e ajuda a manter os jogos grátis.",
+  "padrao": [
+    {
+      "tag": "Até R$ 250",
+      "titulo": "Teclado Mecânico Compacto",
+      "texto": "Switch tátil e boa construção sem pagar caro em marca famosa.",
+      "url": ""
+    },
+    {
+      "tag": "Custo por FPS",
+      "titulo": "Upgrade de RAM (16GB → 32GB)",
+      "texto": "O upgrade mais barato para parar de engasgar.",
+      "url": ""
+    },
+    {
+      "tag": "Controle",
+      "titulo": "Controle com fio para PC",
+      "texto": "Para os jogos que aceitam controle, como o Asfalto Livre e o Fúria Infernal.",
+      "url": ""
+    }
+  ],
+  "jogos": {
+    "asfalto-livre": [],
+    "furia-infernal": [],
+    "pixel-deus": [],
+    "celula-arena": [],
+    "cobrinha": [],
+    "pulo-pixel": [],
+    "moto-turbo": []
+  }
+}
