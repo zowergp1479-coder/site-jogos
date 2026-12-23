@@ -12,9 +12,10 @@
   --primaria-escuro: #07100D;/* texto em cima da cor primária */
   --secundaria: #F59E0B;     /* custo-benefício e afiliados */
 
-  --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fonte-arcade: 'Silkscreen', monospace;
-  --fonte-logo: 'Press Start 2P', monospace;
+  --fonte-texto: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fonte-titulo: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --fonte-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --borda-card: rgba(255, 255, 255, 0.08);
 }
 
 * {
@@ -64,7 +65,7 @@ a {
 .logo {
   display: inline-flex;
   align-items: center;
-  font-family: var(--fonte-logo);
+  font-family: var(--fonte-titulo);
   font-size: 15px;
   color: var(--primaria);
 }
@@ -96,14 +97,14 @@ a {
 }
 
 .bem-vindo {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   letter-spacing: 6px;
   color: var(--texto-2);
   margin-bottom: 30px;
 }
 
 .titulo-grande {
-  font-family: var(--fonte-logo);
+  font-family: var(--fonte-titulo);
   font-size: 64px;
   line-height: 1.4;
   color: var(--texto);
@@ -118,7 +119,7 @@ a {
 }
 
 .press-start {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   margin-top: 50px;
   color: var(--primaria);
 }
@@ -133,7 +134,7 @@ a {
 
 .botao {
   display: inline-block;
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-texto);
   font-size: 15px;
   letter-spacing: 1px;
   padding: 16px 28px;
@@ -170,7 +171,7 @@ a {
 }
 
 .titulo-secao {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-titulo);
   font-size: 22px;
   letter-spacing: 2px;
   text-align: center;
@@ -272,7 +273,7 @@ main {
 }
 
 .texto h1 {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-titulo);
   font-size: 26px;
   color: var(--texto);
   margin-bottom: 30px;
@@ -325,7 +326,7 @@ canvas {
 }
 
 .info-jogo h2 {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-titulo);
   color: var(--texto);
   margin-bottom: 8px;
 }
@@ -374,7 +375,7 @@ canvas {
   width: 64px;
   height: 64px;
   font-size: 22px;
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   background-color: var(--superficie);
   color: var(--primaria);
   border: 1px solid var(--borda);
@@ -472,7 +473,7 @@ html.travar-rolagem body {
   z-index: 20;
   width: 40px;
   height: 40px;
-  font-family: 'Press Start 2P', monospace;
+  font-family: var(--fonte-mono);
   font-size: 14px;
   color: #FFFFFF;
   background-color: rgba(0, 0, 0, 0.5);
@@ -713,7 +714,7 @@ html.travar-rolagem body {
   white-space: nowrap;
   background-color: var(--superficie);
   color: var(--primaria);
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   font-size: 15px;
   letter-spacing: 2px;
   padding: 14px 0;
@@ -765,7 +766,7 @@ html.travar-rolagem body {
 }
 
 .vantagem h3 {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-titulo);
   font-size: 18px;
   color: var(--primaria);
   margin-bottom: 10px;
@@ -822,7 +823,7 @@ html.travar-rolagem body {
   align-items: center;
   justify-content: center;
   background-color: rgba(11, 13, 18, 0.65);
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-texto);
   font-size: 18px;
   color: var(--primaria);
   opacity: 0;
@@ -887,7 +888,7 @@ html.travar-rolagem body {
 }
 
 .upgrade-tag {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   font-size: 12px;
   letter-spacing: 1px;
   padding: 4px 10px;
@@ -935,7 +936,7 @@ html.travar-rolagem body {
 }
 
 .recomendacoes h2 {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-titulo);
   font-size: 16px;
   color: var(--secundaria);
   margin-bottom: 16px;
@@ -1051,7 +1052,7 @@ html.travar-rolagem body {
 }
 
 .hub-titulo {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-titulo);
   font-size: 48px;
   letter-spacing: 3px;
   color: var(--texto);
@@ -1088,7 +1089,7 @@ html.travar-rolagem body {
 }
 
 .porta h2 {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-titulo);
   font-size: 30px;
   letter-spacing: 2px;
 }
@@ -1099,7 +1100,7 @@ html.travar-rolagem body {
 }
 
 .porta-tag {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   font-size: 12px;
   letter-spacing: 1px;
   padding: 4px 10px;
@@ -1203,7 +1204,7 @@ html.travar-rolagem body {
   border-radius: 50%;
   background-color: var(--superficie-2);
   color: var(--texto);
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   border: 3px solid var(--borda);
 }
 
@@ -1225,7 +1226,7 @@ html.travar-rolagem body {
 
 /* Selo com o nome do elo */
 .selo-elo {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   font-size: 13px;
   padding: 3px 10px;
   border-radius: 999px;
@@ -1256,7 +1257,7 @@ html.travar-rolagem body {
   background-color: var(--superficie);
   border: 1px solid var(--borda);
   border-radius: 999px;
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-mono);
   font-size: 13px;
 }
 
@@ -1449,7 +1450,7 @@ html.travar-rolagem body {
 }
 
 .conta h2 {
-  font-family: var(--fonte-arcade);
+  font-family: var(--fonte-titulo);
   font-size: 16px;
   margin-bottom: 14px;
 }
@@ -1595,4 +1596,301 @@ html.travar-rolagem body {
 @media (min-width: 601px) {
   .topo nav { margin-left: auto; }
   .topo .conta-topo { margin-left: 20px; }
+}
+
+/* =====================================================
+   UPGRADE TIPOGRÁFICO E DE DESIGN (visual de plataforma)
+   Títulos: Space Grotesk · Textos/menus/botões: Inter · Tags/XP/números: JetBrains Mono
+   ===================================================== */
+body {
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Títulos */
+.titulo-grande,
+.titulo-secao,
+.hub-titulo,
+.porta h2,
+.texto h1,
+.texto h2,
+.info-jogo h2,
+.vantagem h3,
+.recomendacoes h2,
+.conta h2,
+.upgrade-cartao h3,
+.cartao-jogo h3,
+.card h2,
+.perfil-info h1 {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.titulo-secao {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.conta h2,
+.recomendacoes h2,
+.info-jogo h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Tags, badges, XP e contadores */
+.upgrade-tag,
+.porta-tag,
+.selo-elo,
+.elo-chip,
+.missoes-contagem,
+#perfil-xp,
+.status-compra,
+.bem-vindo,
+.press-start,
+.letreiro {
+  font-family: var(--fonte-mono);
+  font-weight: 500;
+}
+
+.upgrade-tag,
+.porta-tag,
+.selo-elo {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.avatar {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+}
+
+/* Botões: Inter, sem caixa alta "gritando" */
+.botao {
+  font-family: var(--fonte-texto);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0;
+  padding: 13px 24px;
+  border-radius: 10px;
+}
+
+.upgrade-cartao .botao,
+.botao-pequeno {
+  font-size: 14px;
+}
+
+/* ---------- Topo com efeito vidro ---------- */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: rgba(11, 13, 18, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.topo nav a {
+  font-weight: 500;
+}
+
+/* ---------- Hero mais limpo ---------- */
+.inicio-hero {
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(0, 229, 168, 0.10), transparent 60%),
+    linear-gradient(180deg, #08090D 0%, var(--fundo) 100%);
+}
+
+.inicio-hero::before {
+  opacity: 0.35;
+}
+
+.flutua {
+  opacity: 0.12;
+}
+
+.chao-neon {
+  opacity: 0.10;
+}
+
+.titulo-grande {
+  font-size: 72px;
+  line-height: 1.05;
+  text-shadow: none;
+}
+
+.bem-vindo {
+  font-size: 13px;
+  letter-spacing: 0.2em;
+}
+
+.press-start {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--texto-2);
+}
+
+.hub-titulo {
+  font-size: 56px;
+  letter-spacing: -0.02em;
+}
+
+.hub-hero {
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 229, 168, 0.07), transparent 65%);
+}
+
+.hub-hero-ambar {
+  background: radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.07), transparent 65%);
+}
+
+.frase,
+.hub-frase {
+  line-height: 1.6;
+}
+
+/* ---------- Cards: borda fina, mais respiro, botão alinhado embaixo ---------- */
+.caixa,
+.card,
+.cartao-jogo,
+.recomendacao,
+.missao,
+.moldura-opcao,
+.lista-compras li,
+.elo-chip {
+  border: 1px solid var(--borda-card);
+}
+
+.caixa {
+  padding: 28px;
+  border-radius: 14px;
+}
+
+.caixa,
+.card,
+.cartao-jogo,
+.recomendacao {
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+/* Cards com botão: o botão fica sempre no fim, alinhado entre cards */
+.upgrade-cartao,
+.porta,
+.vantagem {
+  display: flex;
+  flex-direction: column;
+}
+
+.upgrade-cartao .botao,
+.porta .botao {
+  margin-top: auto;
+}
+
+.upgrade-cartao p,
+.porta p {
+  flex: 0 0 auto;
+  margin-bottom: 8px;
+}
+
+.upgrade-cartao {
+  border-top: 2px solid var(--secundaria);
+}
+
+.porta-jogos { border-top: 2px solid var(--primaria); }
+.porta-hardware { border-top: 2px solid var(--secundaria); }
+
+/* Hover suave */
+.upgrade-cartao:hover,
+.vantagem.visivel:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  background-color: #161B27;
+}
+
+.porta-jogos:hover,
+.porta-hardware:hover,
+.cartao-jogo.visivel:hover,
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.cartao-jogo.visivel:hover,
+.card:hover {
+  border-color: rgba(0, 229, 168, 0.45);
+}
+
+.cartao-jogo h3,
+.card h2 {
+  font-size: 17px;
+  font-weight: 600;
+  padding: 16px 16px 4px;
+}
+
+.cartao-tipo,
+.categoria {
+  font-family: var(--fonte-mono);
+  font-size: 12px;
+  padding: 0 16px 16px;
+}
+
+.cartao-jogar {
+  font-family: var(--fonte-texto);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+/* Conta e missões */
+.missao {
+  padding: 12px 14px;
+}
+
+.missoes .botao {
+  margin-top: auto;
+}
+
+.missoes,
+.conta-grade > .caixa {
+  display: flex;
+  flex-direction: column;
+}
+
+.aba {
+  font-weight: 500;
+}
+
+/* ---------- Letreiro fino e discreto ---------- */
+.letreiro {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--texto-2);
+  background-color: transparent;
+  padding: 10px 0;
+  border-top: 1px solid var(--borda-card);
+  border-bottom: 1px solid var(--borda-card);
+}
+
+.letreiro-faixa {
+  animation-duration: 60s;
+}
+
+/* Pulso do botão principal bem mais discreto */
+.botao-pulsando {
+  animation: pulsar-suave 2.4s ease-in-out infinite;
+}
+
+@keyframes pulsar-suave {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 229, 168, 0.22); }
+  50% { box-shadow: 0 0 0 8px rgba(0, 229, 168, 0); }
+}
+
+/* Celular */
+@media (max-width: 600px) {
+  .titulo-grande { font-size: 44px; }
+  .hub-titulo { font-size: 36px; }
+  .titulo-secao { font-size: 22px; }
+  .caixa { padding: 22px; }
+  .letreiro { font-size: 11px; }
 }
