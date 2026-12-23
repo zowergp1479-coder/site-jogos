@@ -1031,3 +1031,129 @@ html.travar-rolagem body {
   transform: none;
   box-shadow: none;
 }
+
+/* =====================================================
+   HUB (página inicial com as duas portas: Jogos e Hardware)
+   ===================================================== */
+.hub-hero {
+  text-align: center;
+  padding: 72px 20px 32px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 229, 168, 0.14), transparent 65%);
+}
+
+.hub-hero-ambar {
+  background: radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.14), transparent 65%);
+}
+
+.hub-titulo {
+  font-family: var(--fonte-arcade);
+  font-size: 48px;
+  letter-spacing: 3px;
+  color: var(--texto);
+  margin-bottom: 18px;
+}
+
+.hub-hero-ambar .hub-titulo {
+  color: var(--secundaria);
+}
+
+.hub-frase {
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 18px;
+  color: var(--texto-2);
+}
+
+.portas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.porta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 32px;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.porta h2 {
+  font-family: var(--fonte-arcade);
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+.porta p {
+  color: var(--texto-2);
+  flex: 1;
+}
+
+.porta-tag {
+  font-family: var(--fonte-arcade);
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.porta-jogos { border-top: 3px solid var(--primaria); }
+.porta-jogos h2 { color: var(--primaria); }
+.porta-jogos .porta-tag {
+  color: var(--primaria);
+  background-color: rgba(0, 229, 168, 0.10);
+  border: 1px solid rgba(0, 229, 168, 0.45);
+}
+.porta-jogos:hover {
+  transform: translateY(-4px);
+  border-color: var(--primaria);
+  box-shadow: 0 12px 32px rgba(0, 229, 168, 0.18);
+}
+
+.porta-hardware { border-top: 3px solid var(--secundaria); }
+.porta-hardware h2 { color: var(--secundaria); }
+.porta-hardware .porta-tag {
+  color: var(--secundaria);
+  background-color: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+.porta-hardware:hover {
+  transform: translateY(-4px);
+  border-color: var(--secundaria);
+  box-shadow: 0 12px 32px rgba(245, 158, 11, 0.18);
+}
+
+/* Botão na cor secundária (área de hardware) */
+.botao-ambar {
+  background-color: var(--secundaria);
+  border-color: var(--secundaria);
+  color: #140C02;
+}
+
+.botao-ambar:hover {
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.30);
+}
+
+.rodape-aviso {
+  flex-basis: 100%;
+  order: 3;
+  font-size: 13px;
+  color: rgba(245, 158, 11, 0.8);
+  text-align: center;
+}
+
+.recomendacoes-hardware {
+  max-width: 1100px;
+  margin: 40px auto 0;
+}
+
+@media (max-width: 600px) {
+  .hub-titulo { font-size: 30px; }
+  .hub-frase { font-size: 16px; }
+  .porta { padding: 24px; }
+  .porta h2 { font-size: 24px; }
+}

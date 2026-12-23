@@ -4,21 +4,24 @@
   "padrao": [
     {
       "tag": "Até R$ 250",
-      "titulo": "Teclado Mecânico Compacto",
-      "texto": "Switch tátil e boa construção sem pagar caro em marca famosa.",
-      "url": ""
+      "titulo": "Teclado Mecânico Compacto (60%–75%)",
+      "texto": "Switch tátil, hot-swap e boa construção para jogar sem pagar por marca famosa.",
+      "url": "",
+      "revisao": "PENDENTE: falta o link de afiliado real (com a tag da conta). Sem link, o item não aparece."
     },
     {
       "tag": "Custo por FPS",
-      "titulo": "Upgrade de RAM (16GB → 32GB)",
-      "texto": "O upgrade mais barato para parar de engasgar.",
-      "url": ""
+      "titulo": "Memória RAM DDR4 16GB/32GB",
+      "texto": "Kit 2×8GB ou 2×16GB a 3200MHz: o upgrade mais barato para parar de engasgar com jogo e navegador abertos.",
+      "url": "",
+      "revisao": "PENDENTE: falta o link de afiliado real (com a tag da conta). Sem link, o item não aparece."
     },
     {
       "tag": "Controle",
       "titulo": "Controle com fio para PC",
-      "texto": "Para os jogos que aceitam controle, como o Asfalto Livre e o Fúria Infernal.",
-      "url": ""
+      "texto": "Plug and play no USB, ótimo para o Asfalto Livre e o Fúria Infernal.",
+      "url": "",
+      "revisao": "PENDENTE: falta o link de afiliado real (com a tag da conta). Sem link, o item não aparece."
     }
   ],
   "jogos": {
