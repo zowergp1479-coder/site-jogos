@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Google Analytics: conta as visitas do site -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W8J41LJSCG"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-W8J41LJSCG');
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="assets/favicon-mundosetup.svg" type="image/svg+xml">
+  <title>Minha Conta - Mundo Setup</title>
+  <meta name="description" content="Conta opcional do Mundo Setup: XP, elos, molduras e missões diárias.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://www.mundosetup.com.br/conta.html">
+  <!-- Prévia quando o link é compartilhado (WhatsApp, Discord, redes sociais) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mundo Setup">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Minha Conta - Mundo Setup">
+  <meta property="og:description" content="Conta opcional do Mundo Setup: XP, elos, molduras e missões diárias.">
+  <meta property="og:url" content="https://www.mundosetup.com.br/conta.html">
+  <meta property="og:image" content="https://www.mundosetup.com.br/img/compartilhar.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/aparelho.js"></script>
+</head>
+<body>
+
+  <header class="topo">
+    <a href="index.html" class="logo" aria-label="Mundo Setup"><img src="assets/logo-mundosetup.svg" alt="Mundo Setup" width="298" height="40"></a>
+    <nav>
+      <a href="index.html">Início</a>
+      <a href="jogos.html">Jogos</a>
+      <a href="hardware/">Hardware</a>
+      <a href="sobre.html">Sobre</a>
+      <a href="contato.html">Contato</a>
+    </nav>
+    <a href="conta.html" class="conta-topo" data-conta-topo>Entrar</a>
+  </header>
+
+  <main class="conta">
+    <p class="conta-modo" id="aviso-demo" hidden>MODO DEMONSTRAÇÃO: sua conta fica salva só neste navegador até o Supabase ser configurado.</p>
+
+    <!-- ===== Sem conta: entrar / criar conta / esqueci a senha ===== -->
+    <section id="area-entrar" class="conta-caixa caixa" hidden>
+      <h1 class="titulo-secao">MINHA CONTA</h1>
+      <p class="conta-sub">A conta é opcional: todos os jogos continuam abertos para quem não entra. Com ela você ganha XP, sobe de elo, desbloqueia molduras e faz missões diárias.</p>
+
+      <div class="abas" role="tablist">
+        <button type="button" class="aba ativa" data-aba="entrar" role="tab">Entrar</button>
+        <button type="button" class="aba" data-aba="cadastro" role="tab">Criar conta</button>
+        <button type="button" class="aba" data-aba="esqueci" role="tab">Esqueci a senha</button>
+      </div>
+
+      <form id="form-entrar" class="form" data-painel="entrar">
+        <label>E-mail <input type="email" name="email" required autocomplete="email"></label>
+        <label>Senha <input type="password" name="senha" required minlength="6" autocomplete="current-password"></label>
+        <button type="submit" class="botao">ENTRAR</button>
+      </form>
+
+      <form id="form-cadastro" class="form" data-painel="cadastro" hidden>
+        <label>Apelido <input type="text" name="apelido" required minlength="3" maxlength="20" autocomplete="nickname"></label>
+        <label>E-mail <input type="email" name="email" required autocomplete="email"></label>
+        <label>Senha (mínimo 6 caracteres) <input type="password" name="senha" required minlength="6" autocomplete="new-password"></label>
+        <button type="submit" class="botao">CRIAR CONTA</button>
+      </form>
+
+      <form id="form-esqueci" class="form" data-painel="esqueci" hidden>
+        <label>E-mail da conta <input type="email" name="email" required autocomplete="email"></label>
+        <button type="submit" class="botao">ENVIAR LINK</button>
+      </form>
+
+      <div class="separador"><span>ou</span></div>
+      <button type="button" id="botao-google" class="botao botao-vazado botao-largo">ENTRAR COM GOOGLE</button>
+      <p class="form-msg" id="msg-entrar" role="status"></p>
+    </section>
+
+    <!-- ===== Nova senha (link de recuperação do e-mail) ===== -->
+    <section id="area-nova-senha" class="conta-caixa caixa" hidden>
+      <h1 class="titulo-secao">NOVA SENHA</h1>
+      <form id="form-nova-senha" class="form">
+        <label>Nova senha <input type="password" name="senha" required minlength="6" autocomplete="new-password"></label>
+        <button type="submit" class="botao">SALVAR SENHA</button>
+      </form>
+      <p class="form-msg" id="msg-nova-senha" role="status"></p>
+    </section>
+
+    <!-- ===== Com conta: painel ===== -->
+    <section id="area-painel" hidden>
+      <div class="caixa perfil">
+        <span class="avatar avatar-grande" id="perfil-avatar"></span>
+        <div class="perfil-info">
+          <h1 id="perfil-apelido"></h1>
+          <p class="perfil-elo"><span class="selo-elo" id="perfil-elo"></span> <span id="perfil-xp"></span></p>
+          <div class="barra" aria-hidden="true"><div class="barra-cheia" id="perfil-barra"></div></div>
+          <p class="perfil-falta" id="perfil-falta"></p>
+          <p class="perfil-streak">Sequência: <b id="perfil-streak">0</b> dia(s) seguidos</p>
+        </div>
+        <button type="button" id="botao-sair" class="botao botao-vazado">SAIR</button>
+      </div>
+
+      <div class="conta-grade">
+        <!-- Missões diárias -->
+        <div class="caixa missoes">
+          <h2>MISSÕES DIÁRIAS</h2>
+          <div class="barra" aria-hidden="true"><div class="barra-cheia" id="missoes-barra"></div></div>
+          <p class="missoes-contagem"><b id="missoes-feitas">0/3</b> · renova em <span id="missoes-relogio">--:--:--</span></p>
+          <ul class="lista-missoes" id="lista-missoes"></ul>
+          <button type="button" id="botao-combo" class="botao botao-ambar botao-largo" disabled>BÔNUS COMBO +50 XP</button>
+          <p class="form-msg" id="msg-missoes" role="status"></p>
+        </div>
+
+        <!-- Molduras -->
+        <div class="caixa">
+          <h2>MOLDURAS</h2>
+          <p class="conta-sub">Equipe qualquer moldura que você já desbloqueou.</p>
+          <div class="molduras" id="lista-molduras"></div>
+        </div>
+      </div>
+
+      <!-- Ganhar XP com compras -->
+      <div class="caixa compras">
+        <h2>GANHAR XP COM COMPRAS</h2>
+        <p class="conta-sub">Compras feitas pelos links de hardware do Mundo Setup rendem um bônus alto de XP e ajudam você a subir de elo mais rápido. Depois de comprar, envie os dados do pedido: o resgate fica <b>Em análise</b> até ser conferido e aprovado manualmente.</p>
+        <form id="form-compra" class="form form-compra">
+          <label>Loja <input type="text" name="store" required maxlength="40" placeholder="Ex.: Amazon"></label>
+          <label>Código do pedido <input type="text" name="order_code" required maxlength="60"></label>
+          <label>Data do pedido <input type="date" name="order_date" required></label>
+          <label>Valor aproximado (R$) <input type="number" name="approx_value" required min="1" step="0.01"></label>
+          <button type="submit" class="botao botao-ambar">ENVIAR PARA ANÁLISE</button>
+        </form>
+        <p class="form-msg" id="msg-compra" role="status"></p>
+        <ul class="lista-compras" id="lista-compras"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <a href="privacidade.html">Política de Privacidade</a>
+    <span>© 2026 Mundo Setup</span>
+  </footer>
+
+  <!-- Conta opcional, XP e missões (ninguém precisa entrar para jogar) -->
+  <script src="js/auth-config.js"></script>
+  <script src="js/ranks.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/xp.js"></script>
+  <script src="js/daily-tasks.js"></script>
+  <script src="js/conta.js"></script>
+</body>
+</html>
